@@ -1,0 +1,188 @@
+/* ==========================================================================
+   RESIDU-FE SELECT 2.0 — V45 Visual & Motion Design Tokens
+   Industrial-scientific aesthetic: layered charcoal surfaces, measured
+   magenta/orange accents, low-contrast borders, smooth purposeful motion.
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core Layered Surfaces (V45 Dark Default) */
+  --app-bg: #242226;
+  --sidebar-bg: #171519;
+  --workspace-bg: #201e22;
+  --surface-1: #29262c;
+  --surface-2: #302c33;
+  --surface-3: #36323a;
+  --surface-hover: #3a3540;
+  --surface-active: #423c49;
+  --dock-bg: #1b191e;
+  --overlay-bg: rgba(16, 14, 18, 0.72);
+  --tooltip-bg: #18161b;
+
+  /* Typography */
+  --text-primary: #f3f0f3;
+  --text-secondary: #a7a0aa;
+  --text-muted: #7f7884;
+  --text-on-accent: #19161b;
+
+  /* Measured Accents */
+  --accent-magenta: #d94a9b;
+  --accent-magenta-soft: #8f356e;
+  --accent-magenta-tint: rgba(217, 74, 155, 0.14);
+  --accent-orange: #ff9a55;
+  --accent-orange-tint: rgba(255, 154, 85, 0.15);
+
+  /* Semantic Status */
+  --success: #65c995;
+  --success-tint: rgba(101, 201, 149, 0.14);
+  --danger: #e87991;
+  --danger-tint: rgba(232, 121, 145, 0.14);
+  --warning: #e8b968;
+  --warning-tint: rgba(232, 185, 104, 0.14);
+  --info: #89a8e8;
+  --info-tint: rgba(137, 168, 232, 0.14);
+  --illustrative: #d8a862;
+  --illustrative-tint: rgba(216, 168, 98, 0.13);
+  --illustrative-border: rgba(216, 168, 98, 0.34);
+
+  /* Borders & Dividers */
+  --divider: #3a353d;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-control: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --grid-line: rgba(255, 255, 255, 0.055);
+  --focus-ring: #e06cae;
+
+  /* Shadows (soft and wide, depth via tone) */
+  --shadow-shell: 0 22px 54px rgba(0, 0, 0, 0.34);
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.16);
+  --shadow-dock: 0 14px 36px rgba(0, 0, 0, 0.45);
+  --shadow-popover: 0 16px 40px rgba(0, 0, 0, 0.48);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Layered Neutral Warm-Stone Surfaces (Industrial Light Mode) */
+  --app-bg: #e7e4e8;
+  --sidebar-bg: #1e1b21;
+  --workspace-bg: #f6f4f7;
+  --surface-1: #ffffff;
+  --surface-2: #efecf1;
+  --surface-3: #e7e3ea;
+  --surface-hover: #e2dde6;
+  --surface-active: #d9d2df;
+  --dock-bg: #1f1c22;
+  --overlay-bg: rgba(24, 21, 27, 0.46);
+  --tooltip-bg: #201e23;
+
+  /* Typography */
+  --text-primary: #1f1c23;
+  --text-secondary: #5a5360;
+  --text-muted: #726a78;
+  --text-on-accent: #19161b;
+
+  /* Measured Accents */
+  --accent-magenta: #bf3483;
+  --accent-magenta-soft: #d96aa8;
+  --accent-magenta-tint: rgba(191, 52, 131, 0.11);
+  --accent-orange: #df7732;
+  --accent-orange-tint: rgba(223, 119, 50, 0.12);
+
+  /* Semantic Status */
+  --success: #1f8a58;
+  --success-tint: rgba(31, 138, 88, 0.11);
+  --danger: #bf3f5c;
+  --danger-tint: rgba(191, 63, 92, 0.11);
+  --warning: #9e6b16;
+  --warning-tint: rgba(158, 107, 22, 0.12);
+  --info: #315eb8;
+  --info-tint: rgba(49, 94, 184, 0.11);
+  --illustrative: #916216;
+  --illustrative-tint: rgba(186, 128, 34, 0.11);
+  --illustrative-border: rgba(156, 105, 22, 0.32);
+
+  /* Borders & Dividers */
+  --divider: #dad4de;
+  --border-subtle: rgba(31, 28, 35, 0.08);
+  --border-control: rgba(31, 28, 35, 0.13);
+  --border-strong: rgba(31, 28, 35, 0.22);
+  --grid-line: rgba(31, 28, 35, 0.075);
+  --focus-ring: #bf3483;
+
+  /* Shadows */
+  --shadow-shell: 0 18px 46px rgba(31, 24, 38, 0.1);
+  --shadow-card: 0 2px 8px rgba(31, 24, 38, 0.05);
+  --shadow-dock: 0 12px 32px rgba(24, 20, 29, 0.28);
+  --shadow-popover: 0 16px 36px rgba(24, 20, 29, 0.18);
+}
+
+:root {
+  /* Fonts */
+  --font-sans: "Segoe UI Variable Text", "Inter", "Geist", system-ui, -apple-system,
+    "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas,
+    ui-monospace, monospace;
+
+  /* Radius */
+  --radius-shell: 28px;
+  --radius-sidebar: 26px;
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-pill: 999px;
+
+  /* Layout Dimensions */
+  --sidebar-w-collapsed: 68px;
+  --sidebar-w-expanded: 228px;
+  --shell-padding: 14px;
+  --shell-gap: 12px;
+
+  /* Spacing scale (4/8 px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-sidebar: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 240ms;
+  --duration-theme: 260ms;
+  --duration-entrance: 360ms;
+  --duration-chart-line: 900ms;
+  --duration-chart-bar: 460ms;
+
+  /* Z-layers */
+  --z-sidebar: 20;
+  --z-dock: 30;
+  --z-drawer: 45;
+  --z-modal: 60;
+  --z-tooltip: 80;
+}
+
+/* Reduced motion: both OS preference and manual user setting */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0.01ms;
+    --duration-normal: 0.01ms;
+    --duration-theme: 0.01ms;
+    --duration-entrance: 0.01ms;
+    --duration-chart-line: 0.01ms;
+    --duration-chart-bar: 0.01ms;
+  }
+}
+
+[data-motion="reduced"] {
+  --duration-fast: 0.01ms;
+  --duration-normal: 0.01ms;
+  --duration-theme: 0.01ms;
+  --duration-entrance: 0.01ms;
+  --duration-chart-line: 0.01ms;
+  --duration-chart-bar: 0.01ms;
+}
