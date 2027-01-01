@@ -19,25 +19,25 @@ type ScenarioTab = "matrix" | "envelope" | "states";
 type PreviewMode = "illustrative" | "empty" | "loading" | "error";
 
 export default function ScenarioLabPage() {
-  const { settings } = useSettings();
+  const { settings, t } = useSettings();
   const [activeTab, setActiveTab] = useState<ScenarioTab>("matrix");
   const [previewState, setPreviewState] = useState<PreviewMode>("illustrative");
 
   const tabs: TabItem<ScenarioTab>[] = [
     {
       id: "matrix",
-      label: "Scenario Matrix",
+      label: t.scenarios.tabMatrix,
       count: ILLUSTRATIVE_SCENARIOS.length,
     },
-    { id: "envelope", label: "Comparison Chart Slot" },
-    { id: "states", label: "UI State Previews" },
+    { id: "envelope", label: t.scenarios.tabEnvelope },
+    { id: "states", label: t.scenarios.tabStates },
   ];
 
   const columns = useMemo<TableColumn<ScenarioRecord>[]>(
     () => [
       {
         key: "code",
-        label: "Code",
+        label: t.scenarios.colCode,
         sortable: true,
         sortValue: (r) => r.code,
         render: (r) => (
@@ -48,7 +48,7 @@ export default function ScenarioLabPage() {
       },
       {
         key: "name",
-        label: "Scenario Slot",
+        label: t.scenarios.colScenario,
         sortable: true,
         sortValue: (r) => r.name,
         render: (r) => (
@@ -62,7 +62,7 @@ export default function ScenarioLabPage() {
       },
       {
         key: "sl",
-        label: "S/L Ratio",
+        label: t.scenarios.colSl,
         render: (r) => (
           <span style={{ color: "var(--text-muted)", fontSize: 11.5 }}>
             {r.solidLiquidRatio}
@@ -71,7 +71,7 @@ export default function ScenarioLabPage() {
       },
       {
         key: "temp",
-        label: "Temp Target",
+        label: t.scenarios.colTemp,
         render: (r) => (
           <span style={{ color: "var(--text-muted)", fontSize: 11.5 }}>
             {r.temperatureTarget}
@@ -80,7 +80,7 @@ export default function ScenarioLabPage() {
       },
       {
         key: "status",
-        label: "Backend Run",
+        label: t.scenarios.colRun,
         render: (r) => (
           <StatusBadge
             variant={r.backendRunStatus === "queued-phase-2" ? "info" : "neutral"}
@@ -90,32 +90,32 @@ export default function ScenarioLabPage() {
         ),
       },
     ],
-    [],
+    [t.scenarios.colCode, t.scenarios.colRun, t.scenarios.colScenario, t.scenarios.colSl, t.scenarios.colTemp],
   );
 
   return (
     <div className="page-stack page-enter">
-      <HonestyBanner message="Scenario Lab performs zero simulations in the frontend. Parameter sweeps and sensitivity calculations execute solely in the Rust backend (run_scenario_sweep)." />
+      <HonestyBanner message={t.scenarios.honestyMsg} />
 
       <div className="pill-row">
         <Tabs
           items={tabs}
           activeId={activeTab}
           onChange={setActiveTab}
-          ariaLabel="Scenario lab views"
+          ariaLabel={t.nav.scenarios}
         />
 
         <div style={{ display: "flex", gap: 8 }}>
-          <Tooltip content="Coming in next phase — requires Rust scenario builder">
+          <Tooltip content={t.common.comingNextPhase}>
             <Button variant="secondary" size="sm" disabled>
               <SlidersHorizontal size={13} />
-              Configure Envelope
+              {t.scenarios.configureBtn}
             </Button>
           </Tooltip>
-          <Tooltip content="Coming in next phase — executes in Rust run_scenario_sweep">
+          <Tooltip content={t.common.comingNextPhase}>
             <Button variant="primary" size="sm" disabled>
               <Play size={13} />
-              Run Scenario Sweep
+              {t.scenarios.runSweepBtn}
             </Button>
           </Tooltip>
         </div>
@@ -125,18 +125,18 @@ export default function ScenarioLabPage() {
         <section className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Scenario Comparison Slots</h2>
-              <p className="card-subtitle">
-                Draft parameter envelopes awaiting backend simulation runner
-              </p>
+              <h2 className="card-title">{t.scenarios.matrixTitle}</h2>
+              <p className="card-subtitle">{t.scenarios.matrixSub}</p>
             </div>
-            <StatusBadge variant="illustrative">illustrative</StatusBadge>
+            <StatusBadge variant="illustrative">{t.common.illustrative}</StatusBadge>
           </div>
           <DataTable
             rows={ILLUSTRATIVE_SCENARIOS}
             columns={columns}
             compact={settings.compactTables}
-            searchPlaceholder="Filter scenario code, feed, or pathway…"
+            searchPlaceholder={t.scenarios.searchPlaceholder}
+            emptyTitle={t.common.noMatchingRecords}
+            emptyDescription={t.common.adjustFilter}
             searchPredicate={(r, q) =>
               r.code.toLowerCase().includes(q) ||
               r.name.toLowerCase().includes(q) ||
@@ -156,21 +156,17 @@ export default function ScenarioLabPage() {
           />
           <article className="card page-stack">
             <div>
-              <h3 className="card-title">Execution Boundary</h3>
-              <p className="card-subtitle">
-                The comparison chart binds directly to generic result series
-                returned by Rust. Sensitivity sweeps will appear here once Phase 3
-                connects.
-              </p>
+              <h3 className="card-title">{t.scenarios.boundaryTitle}</h3>
+              <p className="card-subtitle">{t.scenarios.boundarySub}</p>
             </div>
             <div className="kv-grid">
               <div className="kv-item">
-                <div className="kv-label">Solver Engine</div>
+                <div className="kv-label">{t.scenarios.solverEngine}</div>
                 <div className="kv-value">Rust (Phase 3)</div>
               </div>
               <div className="kv-item">
-                <div className="kv-label">Client Math</div>
-                <div className="kv-value">Disabled</div>
+                <div className="kv-label">{t.scenarios.clientMath}</div>
+                <div className="kv-value">{t.scenarios.disabledLabel}</div>
               </div>
             </div>
           </article>
@@ -181,11 +177,8 @@ export default function ScenarioLabPage() {
         <section className="card page-stack">
           <div className="card-header" style={{ marginBottom: 0 }}>
             <div>
-              <h3 className="card-title">Shared Feedback State Verification</h3>
-              <p className="card-subtitle">
-                Preview how scenario modules render empty, loading, and backend
-                error states using shared components.
-              </p>
+              <h3 className="card-title">{t.scenarios.statesTitle}</h3>
+              <p className="card-subtitle">{t.scenarios.statesSub}</p>
             </div>
             <div className="pill-group" role="group" aria-label="Preview state">
               {(["illustrative", "empty", "loading", "error"] as PreviewMode[]).map(
@@ -214,17 +207,17 @@ export default function ScenarioLabPage() {
           )}
           {previewState === "empty" && (
             <EmptyState
-              title="No scenario runs stored"
-              description="Create a baseline scenario envelope once the Rust simulation runner is enabled in Phase 3."
+              title={t.scenarios.emptyTitle}
+              description={t.scenarios.emptyDesc}
             />
           )}
           {previewState === "loading" && (
-            <LoadingState label="Waiting for Rust run_scenario_sweep…" rows={3} />
+            <LoadingState label={t.scenarios.loadingLabel} rows={3} />
           )}
           {previewState === "error" && (
             <ErrorState
-              title="Rust IPC endpoint unreachable"
-              description="Command run_scenario_sweep is not registered yet in src-tauri/src/lib.rs."
+              title={t.scenarios.errorTitle}
+              description={t.scenarios.errorDesc}
               onRetry={() => setPreviewState("loading")}
             />
           )}

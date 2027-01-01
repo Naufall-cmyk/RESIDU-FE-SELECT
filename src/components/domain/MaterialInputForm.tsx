@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Code2, RotateCcw, Send } from "lucide-react";
+import { useSettings } from "../../context/SettingsContext";
 import { ILLUSTRATIVE_SOURCES } from "../../data/illustrative";
 import { serializeMaterialDraftContract } from "../../services/backendClient";
 import type { MaterialDraftInput, MaterialRecord } from "../../types/domain";
@@ -37,6 +38,7 @@ export function MaterialInputForm({
 }: {
   onPreviewContract?: (jsonPayload: string) => void;
 }) {
+  const { t } = useSettings();
   const [draft, setDraft] = useState<MaterialDraftInput>(INITIAL_DRAFT);
   const [showJson, setShowJson] = useState(false);
 
@@ -67,19 +69,16 @@ export function MaterialInputForm({
     <form className="card page-stack" onSubmit={handleInspect}>
       <div className="card-header" style={{ marginBottom: 4 }}>
         <div>
-          <h3 className="card-title">Material Feed Input Draft</h3>
-          <p className="card-subtitle">
-            Captures raw metadata and unvalidated assay slots. All scientific
-            validation and mass-balance checks execute in the Rust backend.
-          </p>
+          <h3 className="card-title">{t.materials.formTitle}</h3>
+          <p className="card-subtitle">{t.materials.formSub}</p>
         </div>
-        <StatusBadge variant="info">Schema Draft v2</StatusBadge>
+        <StatusBadge variant="info">{t.materials.schemaDraft}</StatusBadge>
       </div>
 
-      <div className="section-label">1. Sample Identification</div>
+      <div className="section-label">{t.materials.sec1}</div>
       <div className="field-grid-3">
         <label className="field">
-          <span className="field-label">Sample Code</span>
+          <span className="field-label">{t.materials.sampleCode}</span>
           <input
             className="input mono"
             placeholder="e.g. RM-BAY-06"
@@ -88,16 +87,16 @@ export function MaterialInputForm({
           />
         </label>
         <label className="field">
-          <span className="field-label">Display Name</span>
+          <span className="field-label">{t.materials.displayName}</span>
           <input
             className="input"
-            placeholder="Residue stream label"
+            placeholder={t.materials.displayName}
             value={draft.name}
             onChange={(e) => update("name", e.target.value)}
           />
         </label>
         <label className="field">
-          <span className="field-label">Feed Type</span>
+          <span className="field-label">{t.materials.feedType}</span>
           <select
             className="select"
             value={draft.feedType}
@@ -113,16 +112,16 @@ export function MaterialInputForm({
           </select>
         </label>
         <label className="field">
-          <span className="field-label">Origin Site</span>
+          <span className="field-label">{t.materials.originSite}</span>
           <input
             className="input"
-            placeholder="Plant / stockpile location"
+            placeholder={t.materials.originSite}
             value={draft.originSite}
             onChange={(e) => update("originSite", e.target.value)}
           />
         </label>
         <label className="field">
-          <span className="field-label">Sample Date</span>
+          <span className="field-label">{t.materials.sampleDate}</span>
           <input
             type="date"
             className="input"
@@ -131,7 +130,7 @@ export function MaterialInputForm({
           />
         </label>
         <label className="field">
-          <span className="field-label">Provenance Reference</span>
+          <span className="field-label">{t.materials.provenanceRef}</span>
           <select
             className="select"
             value={draft.provenanceId}
@@ -146,9 +145,7 @@ export function MaterialInputForm({
         </label>
       </div>
 
-      <div className="section-label">
-        2. Raw Assay & Physical Slots (Unvalidated by Frontend)
-      </div>
+      <div className="section-label">{t.materials.sec2}</div>
       <div className="field-grid-3">
         <label className="field">
           <span className="field-label">
@@ -158,7 +155,7 @@ export function MaterialInputForm({
             type="number"
             step="any"
             className="input mono"
-            placeholder="Rust validates"
+            placeholder={t.materials.rustValidates}
             value={draft.moisturePct}
             onChange={(e) => update("moisturePct", e.target.value)}
           />
@@ -171,7 +168,7 @@ export function MaterialInputForm({
             type="number"
             step="any"
             className="input mono"
-            placeholder="Rust validates"
+            placeholder={t.materials.rustValidates}
             value={draft.feContentPct}
             onChange={(e) => update("feContentPct", e.target.value)}
           />
@@ -184,7 +181,7 @@ export function MaterialInputForm({
             type="number"
             step="any"
             className="input mono"
-            placeholder="Rust validates"
+            placeholder={t.materials.rustValidates}
             value={draft.alContentPct}
             onChange={(e) => update("alContentPct", e.target.value)}
           />
@@ -197,7 +194,7 @@ export function MaterialInputForm({
             type="number"
             step="any"
             className="input mono"
-            placeholder="Rust validates"
+            placeholder={t.materials.rustValidates}
             value={draft.sio2ContentPct}
             onChange={(e) => update("sio2ContentPct", e.target.value)}
           />
@@ -210,7 +207,7 @@ export function MaterialInputForm({
             type="number"
             step="any"
             className="input mono"
-            placeholder="Rust validates"
+            placeholder={t.materials.rustValidates}
             value={draft.phValue}
             onChange={(e) => update("phValue", e.target.value)}
           />
@@ -223,7 +220,7 @@ export function MaterialInputForm({
             type="number"
             step="any"
             className="input mono"
-            placeholder="Rust validates"
+            placeholder={t.materials.rustValidates}
             value={draft.bulkDensity}
             onChange={(e) => update("bulkDensity", e.target.value)}
           />
@@ -231,10 +228,10 @@ export function MaterialInputForm({
       </div>
 
       <label className="field">
-        <span className="field-label">Sampling Notes</span>
+        <span className="field-label">{t.materials.notes}</span>
         <textarea
           className="textarea"
-          placeholder="Record chain-of-custody notes, moisture conditioning, or assay lab comments…"
+          placeholder={t.materials.notesPlaceholder}
           value={draft.notes}
           onChange={(e) => update("notes", e.target.value)}
         />
@@ -269,18 +266,18 @@ export function MaterialInputForm({
           }}
         >
           <RotateCcw size={13} />
-          Clear Draft
+          {t.materials.clearDraft}
         </Button>
 
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <Button type="submit" variant="secondary" size="sm">
             <Code2 size={13} />
-            Inspect IPC Payload
+            {t.materials.inspectIpc}
           </Button>
-          <Tooltip content="Coming in next phase — requires Rust validate_material_assay">
+          <Tooltip content={t.common.comingNextPhase}>
             <Button variant="primary" size="sm" disabled>
               <Send size={13} />
-              Submit to Rust Backend
+              {t.materials.submitRust}
             </Button>
           </Tooltip>
         </div>

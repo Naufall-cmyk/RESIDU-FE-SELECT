@@ -29,7 +29,7 @@ const FEED_FILTERS: Array<"All" | MaterialRecord["feedType"]> = [
 ];
 
 export default function MaterialAnalysisPage() {
-  const { settings } = useSettings();
+  const { settings, t } = useSettings();
   const [activeTab, setActiveTab] = useState<MaterialTab>("registry");
   const [feedFilter, setFeedFilter] = useState<"All" | MaterialRecord["feedType"]>("All");
   const [selected, setSelected] = useState<MaterialRecord | null>(null);
@@ -38,12 +38,12 @@ export default function MaterialAnalysisPage() {
   const tabs: TabItem<MaterialTab>[] = [
     {
       id: "registry",
-      label: "Material Registry",
+      label: t.materials.tabRegistry,
       count: ILLUSTRATIVE_MATERIALS.length,
       icon: <Layers size={14} />,
     },
-    { id: "entry", label: "New Material Entry", icon: <FilePlus2 size={14} /> },
-    { id: "profile", label: "Assay Chart Slot", icon: <BarChart3 size={14} /> },
+    { id: "entry", label: t.materials.tabEntry, icon: <FilePlus2 size={14} /> },
+    { id: "profile", label: t.materials.tabProfile, icon: <BarChart3 size={14} /> },
   ];
 
   const rows = useMemo(() => {
@@ -55,7 +55,7 @@ export default function MaterialAnalysisPage() {
     () => [
       {
         key: "code",
-        label: "Code",
+        label: t.materials.colCode,
         sortable: true,
         sortValue: (r) => r.code,
         render: (r) => (
@@ -66,7 +66,7 @@ export default function MaterialAnalysisPage() {
       },
       {
         key: "name",
-        label: "Sample Slot",
+        label: t.materials.colSample,
         sortable: true,
         sortValue: (r) => r.name,
         render: (r) => (
@@ -80,7 +80,7 @@ export default function MaterialAnalysisPage() {
       },
       {
         key: "feedType",
-        label: "Feed Type",
+        label: t.materials.colFeedType,
         sortable: true,
         sortValue: (r) => r.feedType,
         render: (r) => <StatusBadge variant="neutral">{r.feedType}</StatusBadge>,
@@ -99,7 +99,7 @@ export default function MaterialAnalysisPage() {
       },
       {
         key: "status",
-        label: "Backend Status",
+        label: t.materials.colStatus,
         render: (r) => (
           <StatusBadge
             variant={
@@ -116,11 +116,11 @@ export default function MaterialAnalysisPage() {
       },
       {
         key: "origin",
-        label: "Origin",
-        render: () => <StatusBadge variant="illustrative">illustrative</StatusBadge>,
+        label: t.materials.colOrigin,
+        render: () => <StatusBadge variant="illustrative">{t.common.illustrative}</StatusBadge>,
       },
     ],
-    [],
+    [t.common.illustrative, t.materials.colCode, t.materials.colFeedType, t.materials.colOrigin, t.materials.colSample, t.materials.colStatus],
   );
 
   const linkedSource = selected
@@ -129,14 +129,14 @@ export default function MaterialAnalysisPage() {
 
   return (
     <div className="page-stack page-enter">
-      <HonestyBanner message="Material registry rows and assay chart bars are illustrative layout fixtures. Assay values remain intentionally blank until Rust validate_material_assay executes." />
+      <HonestyBanner message={t.materials.honestyMsg} />
 
       <div className="pill-row">
         <Tabs
           items={tabs}
           activeId={activeTab}
           onChange={setActiveTab}
-          ariaLabel="Material analysis views"
+          ariaLabel={t.nav.materials}
         />
       </div>
 
@@ -144,13 +144,10 @@ export default function MaterialAnalysisPage() {
         <section className="card">
           <div className="card-header">
             <div>
-              <h2 className="card-title">Residue Feed Registry</h2>
-              <p className="card-subtitle">
-                Select any row to open the slide-over inspection panel and linked
-                provenance citation.
-              </p>
+              <h2 className="card-title">{t.materials.registryTitle}</h2>
+              <p className="card-subtitle">{t.materials.registrySub}</p>
             </div>
-            <StatusBadge variant="illustrative">illustrative</StatusBadge>
+            <StatusBadge variant="illustrative">{t.common.illustrative}</StatusBadge>
           </div>
 
           <DataTable
@@ -159,7 +156,9 @@ export default function MaterialAnalysisPage() {
             compact={settings.compactTables}
             selectedRowId={selected?.id ?? null}
             onRowClick={setSelected}
-            searchPlaceholder="Search sample code, name, or site…"
+            searchPlaceholder={t.materials.searchPlaceholder}
+            emptyTitle={t.common.noMatchingRecords}
+            emptyDescription={t.common.adjustFilter}
             searchPredicate={(r, q) =>
               r.code.toLowerCase().includes(q) ||
               r.name.toLowerCase().includes(q) ||
@@ -177,7 +176,7 @@ export default function MaterialAnalysisPage() {
                     aria-pressed={feedFilter === type}
                     onClick={() => setFeedFilter(type)}
                   >
-                    {type}
+                    {type === "All" ? t.common.all : type}
                   </button>
                 ))}
               </div>
@@ -199,12 +198,8 @@ export default function MaterialAnalysisPage() {
           />
           <article className="card page-stack">
             <div>
-              <h3 className="card-title">Backend Assay Contract</h3>
-              <p className="card-subtitle">
-                The frontend chart accepts normalized oxide/element series arrays
-                returned by Rust. It does not normalize, sum, or balance mass in
-                JavaScript.
-              </p>
+              <h3 className="card-title">{t.materials.assayContractTitle}</h3>
+              <p className="card-subtitle">{t.materials.assayContractSub}</p>
             </div>
             <pre className="contract-pre">
 {`{
@@ -218,7 +213,7 @@ export default function MaterialAnalysisPage() {
 }`}
             </pre>
             <StatusBadge variant="warning" dot>
-              Integration target: Phase 2
+              {t.materials.phase2Target}
             </StatusBadge>
           </article>
         </div>
@@ -242,28 +237,28 @@ export default function MaterialAnalysisPage() {
           <>
             <div className="kv-grid">
               <div className="kv-item">
-                <div className="kv-label">Feed Type</div>
+                <div className="kv-label">{t.materials.detailFeedType}</div>
                 <div className="kv-value">{selected.feedType}</div>
               </div>
               <div className="kv-item">
-                <div className="kv-label">Sample Date</div>
+                <div className="kv-label">{t.materials.detailSampleDate}</div>
                 <div className="kv-value mono">{selected.sampleDate}</div>
               </div>
               <div className="kv-item">
-                <div className="kv-label">Moisture / Fe₂O₃</div>
+                <div className="kv-label">{t.materials.detailMoistureFe}</div>
                 <div className="kv-value mono">
                   {selected.moisturePct} / {selected.feContentPct}
                 </div>
               </div>
               <div className="kv-item">
-                <div className="kv-label">pH (1:10 slurry)</div>
+                <div className="kv-label">{t.materials.detailPh}</div>
                 <div className="kv-value mono">{selected.phValue}</div>
               </div>
             </div>
 
             <div className="card" style={{ backgroundColor: "var(--surface-1)", padding: 14 }}>
               <div className="section-label" style={{ marginBottom: 6 }}>
-                Notes & Backend Status
+                {t.materials.detailNotesTitle}
               </div>
               <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
                 {selected.notes}
@@ -276,7 +271,7 @@ export default function MaterialAnalysisPage() {
             {linkedSource && (
               <div>
                 <div className="section-label" style={{ marginBottom: 8 }}>
-                  Linked Provenance Citation
+                  {t.materials.detailLinkedCite}
                 </div>
                 <SourceCitationCard source={linkedSource} />
               </div>
@@ -288,8 +283,8 @@ export default function MaterialAnalysisPage() {
       <Modal
         open={contractPreview !== null}
         onClose={() => setContractPreview(null)}
-        title="Serialized Rust IPC Payload"
-        subtitle="Preview of unvalidated JSON payload handed to validate_material_assay in Phase 2."
+        title={t.materials.modalTitle}
+        subtitle={t.materials.modalSub}
       >
         {contractPreview && <pre className="contract-pre">{contractPreview}</pre>}
       </Modal>

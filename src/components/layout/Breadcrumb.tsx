@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import { PAGE_META_MAP } from "../../config/navigation";
+import { useSettings } from "../../context/SettingsContext";
 import type { PageId } from "../../types/domain";
 
 export function Breadcrumb({
@@ -9,7 +9,7 @@ export function Breadcrumb({
   activePage: PageId;
   onNavigate: (page: PageId) => void;
 }) {
-  const current = PAGE_META_MAP[activePage];
+  const { t } = useSettings();
   return (
     <nav className="breadcrumb" aria-label="Breadcrumb">
       <button
@@ -20,7 +20,7 @@ export function Breadcrumb({
         RESIDU-FE 2.0
       </button>
       <ChevronRight size={11} aria-hidden="true" />
-      <span className="breadcrumb-current">{current.label}</span>
+      <span className="breadcrumb-current">{t.nav[activePage]}</span>
     </nav>
   );
 }

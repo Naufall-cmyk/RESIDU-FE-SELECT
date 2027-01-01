@@ -17,7 +17,7 @@ import { StatusBadge } from "../components/ui/StatusBadge";
 import { Tooltip } from "../components/ui/Tooltip";
 
 export default function DecisionSupportPage() {
-  const { settings } = useSettings();
+  const { settings, t } = useSettings();
   const [inspectPathway, setInspectPathway] =
     useState<DecisionPathwaySlot | null>(null);
 
@@ -25,7 +25,7 @@ export default function DecisionSupportPage() {
     () => [
       {
         key: "code",
-        label: "Code",
+        label: t.decision.colCode,
         sortable: true,
         sortValue: (r) => r.code,
         render: (r) => (
@@ -36,7 +36,7 @@ export default function DecisionSupportPage() {
       },
       {
         key: "name",
-        label: "Candidate Pathway Slot",
+        label: t.decision.colPathway,
         sortable: true,
         sortValue: (r) => r.name,
         render: (r) => (
@@ -50,7 +50,7 @@ export default function DecisionSupportPage() {
       },
       {
         key: "weights",
-        label: "Criteria Weights",
+        label: t.decision.colWeights,
         render: (r) => (
           <span style={{ color: "var(--text-secondary)", fontSize: 11.5 }}>
             {r.criteriaWeightSlot}
@@ -59,20 +59,20 @@ export default function DecisionSupportPage() {
       },
       {
         key: "verdict",
-        label: "Backend Verdict",
+        label: t.decision.colVerdict,
         render: (r) => (
           <StatusBadge
             variant={r.backendVerdict === "pending-rust" ? "warning" : "neutral"}
           >
             {r.backendVerdict === "pending-rust"
-              ? "Pending Rust Engine"
-              : "Awaiting Input"}
+              ? t.decision.pendingRust
+              : t.decision.awaitingInput}
           </StatusBadge>
         ),
       },
       {
         key: "action",
-        label: "Contract",
+        label: t.decision.colContract,
         align: "right",
         render: (r) => (
           <Button
@@ -84,17 +84,17 @@ export default function DecisionSupportPage() {
             }}
           >
             <Code2 size={13} />
-            Inspect
+            {t.common.inspect}
           </Button>
         ),
       },
     ],
-    [],
+    [t.common.inspect, t.decision.awaitingInput, t.decision.colCode, t.decision.colContract, t.decision.colPathway, t.decision.colVerdict, t.decision.colWeights, t.decision.pendingRust],
   );
 
   return (
     <div className="page-stack page-enter">
-      <HonestyBanner message="Decision Support contains zero frontend scoring rules, rankings, or feasibility thresholds. All multi-criteria evaluation is reserved for Rust evaluate_decision_matrix." />
+      <HonestyBanner message={t.decision.honestyMsg} />
 
       <div className="card">
         <div
@@ -123,22 +123,19 @@ export default function DecisionSupportPage() {
               <ShieldAlert size={18} />
             </div>
             <div>
-              <h2 className="card-title">Rust Decision Engine — Phase 3 Boundary</h2>
-              <p className="card-subtitle">
-                Pathway scoring, TRL classification, and trade-off verdicts are
-                strictly disabled in the browser until IPC connects.
-              </p>
+              <h2 className="card-title">{t.decision.boundaryTitle}</h2>
+              <p className="card-subtitle">{t.decision.boundarySub}</p>
             </div>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <StatusBadge variant="warning" dot>
-              Not Connected
+              {t.decision.notConnected}
             </StatusBadge>
-            <Tooltip content="Coming in next phase — executes in Rust backend">
+            <Tooltip content={t.common.comingNextPhase}>
               <Button variant="primary" size="sm" disabled>
                 <Play size={13} />
-                Execute Evaluation
+                {t.decision.executeBtn}
               </Button>
             </Tooltip>
           </div>
@@ -149,19 +146,19 @@ export default function DecisionSupportPage() {
         <section className="card">
           <div className="card-header">
             <div>
-              <h3 className="card-title">Candidate Pathway Matrix</h3>
-              <p className="card-subtitle">
-                Structural slots for multi-criteria comparison returned by backend
-              </p>
+              <h3 className="card-title">{t.decision.matrixTitle}</h3>
+              <p className="card-subtitle">{t.decision.matrixSub}</p>
             </div>
-            <StatusBadge variant="illustrative">illustrative</StatusBadge>
+            <StatusBadge variant="illustrative">{t.common.illustrative}</StatusBadge>
           </div>
           <DataTable
             rows={ILLUSTRATIVE_PATHWAYS}
             columns={columns}
             compact={settings.compactTables}
             onRowClick={setInspectPathway}
-            searchPlaceholder="Filter pathway code or class…"
+            searchPlaceholder={t.decision.searchPlaceholder}
+            emptyTitle={t.common.noMatchingRecords}
+            emptyDescription={t.common.adjustFilter}
             searchPredicate={(r, q) =>
               r.code.toLowerCase().includes(q) ||
               r.name.toLowerCase().includes(q) ||
@@ -180,12 +177,10 @@ export default function DecisionSupportPage() {
       <section className="card">
         <div className="card-header">
           <div>
-            <h3 className="card-title">Decision Criteria Citations</h3>
-            <p className="card-subtitle">
-              Reference slots backing multi-criteria definitions (audit trail)
-            </p>
+            <h3 className="card-title">{t.decision.citationsTitle}</h3>
+            <p className="card-subtitle">{t.decision.citationsSub}</p>
           </div>
-          <StatusBadge variant="illustrative">illustrative</StatusBadge>
+          <StatusBadge variant="illustrative">{t.common.illustrative}</StatusBadge>
         </div>
         <div className="grid-2col">
           {ILLUSTRATIVE_SOURCES.slice(0, 2).map((src) => (
@@ -198,7 +193,7 @@ export default function DecisionSupportPage() {
         open={inspectPathway !== null}
         onClose={() => setInspectPathway(null)}
         title={inspectPathway ? `${inspectPathway.code} — Contract Slot` : ""}
-        subtitle="Expected Rust backend IPC specification (no client-side computation)."
+        subtitle={t.decision.modalSub}
       >
         {inspectPathway && (
           <>
@@ -216,8 +211,7 @@ export default function DecisionSupportPage() {
 )}
             </pre>
             <p style={{ margin: 0, fontSize: 12, color: "var(--text-secondary)" }}>
-              Click-through provenance linking guarantees every industrial decision
-              returned by Rust cites its underlying literature or standard.
+              {t.decision.modalFoot}
             </p>
           </>
         )}

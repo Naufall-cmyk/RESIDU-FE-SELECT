@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
+import { useSettings } from "../../context/SettingsContext";
 import { NAV_ITEMS } from "../../config/navigation";
 import { ILLUSTRATIVE_MATERIALS, ILLUSTRATIVE_SOURCES } from "../../data/illustrative";
 import type { PageId } from "../../types/domain";
@@ -25,12 +26,13 @@ export function QuickSearchModal({
   onClose,
   onNavigate,
 }: QuickSearchModalProps) {
+  const { t } = useSettings();
   const [query, setQuery] = useState("");
 
   const allHits = useMemo<SearchHit[]>(() => {
     const pages: SearchHit[] = NAV_ITEMS.map((item) => ({
       id: `page-${item.id}`,
-      label: item.label,
+      label: t.nav[item.id],
       subtitle: item.description,
       group: "Pages",
       targetPage: item.id,
@@ -50,7 +52,7 @@ export function QuickSearchModal({
       targetPage: "literature",
     }));
     return [...pages, ...mats, ...srcs];
-  }, []);
+  }, [t.nav]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -69,8 +71,8 @@ export function QuickSearchModal({
         setQuery("");
         onClose();
       }}
-      title="Quick Workspace Jump"
-      subtitle="Navigate pages, illustrative material slots, and citation entries."
+      title={t.searchModal.title}
+      subtitle={t.searchModal.subtitle}
     >
       <div className="table-search" style={{ maxWidth: "100%" }}>
         <Search size={14} className="table-search-icon" aria-hidden="true" />
@@ -78,7 +80,7 @@ export function QuickSearchModal({
           type="search"
           className="input"
           autoFocus
-          placeholder="Search pages, material codes, citations…"
+          placeholder={t.searchModal.placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -95,7 +97,7 @@ export function QuickSearchModal({
       >
         {filtered.length === 0 ? (
           <p style={{ margin: "12px 0", color: "var(--text-muted)", fontSize: 12 }}>
-            No matching workspace entries.
+            {t.searchModal.empty}
           </p>
         ) : (
           filtered.map((hit) => (
@@ -144,7 +146,7 @@ export function QuickSearchModal({
                 <StatusBadge
                   variant={hit.group === "Pages" ? "neutral" : "illustrative"}
                 >
-                  {hit.group === "Pages" ? "Page" : "illustrative"}
+                  {hit.group === "Pages" ? t.searchModal.pageBadge : t.common.illustrative}
                 </StatusBadge>
                 <ArrowRight size={14} style={{ color: "var(--text-muted)" }} />
               </div>

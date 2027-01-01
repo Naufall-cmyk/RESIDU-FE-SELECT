@@ -1,4 +1,5 @@
 import { NAV_ITEMS } from "../../config/navigation";
+import { useSettings } from "../../context/SettingsContext";
 import type { PageId } from "../../types/domain";
 import { Tooltip } from "../ui/Tooltip";
 import { NavIcon } from "./NavIcon";
@@ -10,6 +11,7 @@ export function FloatingDock({
   activePage: PageId;
   onNavigate: (page: PageId) => void;
 }) {
+  const { t } = useSettings();
   const mainItems = NAV_ITEMS.filter((i) => i.group !== "system");
   const settingsItem = NAV_ITEMS.find((i) => i.id === "settings");
 
@@ -19,12 +21,12 @@ export function FloatingDock({
         {mainItems.map((item) => {
           const isActive = item.id === activePage;
           return (
-            <Tooltip key={item.id} content={item.label}>
+            <Tooltip key={item.id} content={t.nav[item.id]}>
               <button
                 type="button"
                 className={`dock-btn ${isActive ? "active" : ""}`}
                 onClick={() => onNavigate(item.id)}
-                aria-label={item.label}
+                aria-label={t.nav[item.id]}
                 aria-current={isActive ? "page" : undefined}
               >
                 <NavIcon pageId={item.id} size={17} />
@@ -35,12 +37,12 @@ export function FloatingDock({
         {settingsItem && (
           <>
             <span className="dock-sep" aria-hidden="true" />
-            <Tooltip content={settingsItem.label}>
+            <Tooltip content={t.nav.settings}>
               <button
                 type="button"
                 className={`dock-btn ${activePage === "settings" ? "active" : ""}`}
                 onClick={() => onNavigate("settings")}
-                aria-label={settingsItem.label}
+                aria-label={t.nav.settings}
                 aria-current={activePage === "settings" ? "page" : undefined}
               >
                 <NavIcon pageId="settings" size={17} />

@@ -47,7 +47,7 @@ function statusBadgeVariant(status: DataAvailabilityStatus): BadgeVariant {
 }
 
 export default function Plant3DPage() {
-  const { effectiveReducedMotion } = useSettings();
+  const { effectiveReducedMotion, t } = useSettings();
   const [selectedRoute, setSelectedRoute] = useState<RouteKey>("J2");
   const [selectedUnitId, setSelectedUnitId] = useState<string>("h2_reactor_lt");
   const [quality, setQuality] = useState<QualityMode>("balanced");
@@ -121,30 +121,26 @@ export default function Plant3DPage() {
             aria-hidden="true"
           />
           <span>
-            <strong>Conceptual 3D Process Layout — Not a validated process simulation.</strong>{" "}
-            Stream animation illustrates routing only and does not represent kinetics, mass balance,
-            thermodynamics, or predicted Fe recovery.
+            <strong>{t.plant3d.disclaimerTitle}</strong>{" "}
+            {t.plant3d.disclaimerBody}
           </span>
         </div>
-        <StatusBadge variant="illustrative">Illustrative Geometry</StatusBadge>
+        <StatusBadge variant="illustrative">{t.plant3d.illustrativeGeometry}</StatusBadge>
       </div>
 
       {/* Shared J1–J5 Route Selector */}
-      <section className="card" aria-label="Recovery route selector">
+      <section className="card" aria-label={t.plant3d.routeSelectorTitle}>
         <div className="card-header" style={{ marginBottom: 10 }}>
           <div>
-            <h2 className="card-title">Shared Plant Route Selection (J1–J5)</h2>
-            <p className="card-subtitle">
-              One unified conceptual plant layout highlights active branch units and material streams
-              for the selected pathway.
-            </p>
+            <h2 className="card-title">{t.plant3d.routeSelectorTitle}</h2>
+            <p className="card-subtitle">{t.plant3d.routeSelectorSub}</p>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <StatusBadge
               variant={syncState?.connected ? "success" : "warning"}
               dot
             >
-              {syncState?.connected ? "Rust Engine Synced" : "Backend Offline"}
+              {syncState?.connected ? t.plant3d.rustSynced : t.plant3d.backendOffline}
             </StatusBadge>
             <Button
               variant="secondary"
@@ -153,7 +149,7 @@ export default function Plant3DPage() {
               disabled={syncing}
             >
               <RefreshCw size={13} />
-              {syncing ? "Syncing…" : "Sync Rust"}
+              {syncing ? t.plant3d.syncing : t.plant3d.syncRust}
             </Button>
           </div>
         </div>
@@ -220,7 +216,7 @@ export default function Plant3DPage() {
                   aria-pressed={quality === "balanced"}
                   onClick={() => setQuality("balanced")}
                 >
-                  Balanced
+                  {t.plant3d.balanced}
                 </button>
                 <button
                   type="button"
@@ -229,7 +225,7 @@ export default function Plant3DPage() {
                   aria-pressed={quality === "low"}
                   onClick={() => setQuality("low")}
                 >
-                  Low Quality
+                  {t.plant3d.lowQuality}
                 </button>
               </div>
 
@@ -241,7 +237,7 @@ export default function Plant3DPage() {
                 disabled={effectiveReducedMotion}
               >
                 {effectiveAnimateFlow ? <Pause size={13} /> : <Play size={13} />}
-                {effectiveAnimateFlow ? "Pause Flow" : "Play Flow"}
+                {effectiveAnimateFlow ? t.plant3d.pauseFlow : t.plant3d.playFlow}
               </Button>
 
               <Button
@@ -251,7 +247,7 @@ export default function Plant3DPage() {
                 disabled={!show3D}
               >
                 <RotateCcw size={13} />
-                Reset Camera
+                {t.plant3d.resetCamera}
               </Button>
 
               <Button
@@ -260,7 +256,7 @@ export default function Plant3DPage() {
                 onClick={() => setForceSchematicFallback((v) => !v)}
               >
                 <SlidersHorizontal size={13} />
-                {forceSchematicFallback ? "Enable 3D" : "2D Fallback"}
+                {forceSchematicFallback ? t.plant3d.enable3d : t.plant3d.fallback2d}
               </Button>
             </div>
           </div>
@@ -276,7 +272,7 @@ export default function Plant3DPage() {
                     Route: {selectedRoute} · {quality === "low" ? "Low Quality" : "Balanced"}
                   </span>
                   <span className="plant-hud-pill">
-                    Drag: Orbit · Scroll: Zoom · Right-drag: Pan
+                    {t.plant3d.hudHint}
                   </span>
                 </div>
 
@@ -295,10 +291,10 @@ export default function Plant3DPage() {
                     <Cpu size={12} />
                     {metrics
                       ? `${metrics.meshes} meshes · ${metrics.triangles} tris · ${metrics.activeStreams} active streams`
-                      : "Measuring scene…"}
+                      : t.plant3d.measuringScene}
                   </span>
                   <span className="plant-hud-pill">
-                    Conceptual layout only
+                    {t.plant3d.conceptualOnly}
                   </span>
                 </div>
               </SceneErrorBoundary>
@@ -316,15 +312,15 @@ export default function Plant3DPage() {
                 }}
               >
                 <StatusBadge variant="warning">
-                  {webglAvailable ? "2D Fallback Mode Enabled" : "WebGL Unavailable"}
+                  {webglAvailable ? t.plant3d.fallback2d : "WebGL Unavailable"}
                 </StatusBadge>
                 <h3 style={{ margin: 0, fontSize: 14, color: "#f3f0f3" }}>
-                  Interactive Unit Selection Remains Fully Usable
+                  {t.plant3d.fallbackTitle}
                 </h3>
                 <p style={{ margin: 0, maxWidth: 420, fontSize: 12, color: "#a7a0aa" }}>
                   {webglAvailable
-                    ? "The 3D viewport is paused to save GPU/RAM. Select any unit chip below to inspect inputs, outputs, and literature status."
-                    : "WebGL context is not supported on this device or browser. Use the process unit selector below to inspect the layout."}
+                    ? t.plant3d.fallbackBodyOn
+                    : t.plant3d.fallbackBodyOff}
                 </p>
               </div>
             )}
@@ -349,7 +345,7 @@ export default function Plant3DPage() {
           {/* Unit List Selector (works identically with or without 3D!) */}
           <div>
             <div className="section-label" style={{ marginBottom: 8 }}>
-              Process Units ({activeRouteDef.activeUnitIds.length} active in {selectedRoute} / {PLANT_UNITS.length} shared)
+              {t.plant3d.unitsLabel} ({activeRouteDef.activeUnitIds.length} {t.plant3d.activeIn} {selectedRoute} / {PLANT_UNITS.length} {t.plant3d.shared})
             </div>
             <div className="plant-unit-list">
               {PLANT_UNITS.map((unit) => {
@@ -409,7 +405,7 @@ export default function Plant3DPage() {
 
                 <div className="kv-grid">
                   <div className="kv-item">
-                    <div className="kv-label">Conceptual Inputs</div>
+                    <div className="kv-label">{t.plant3d.inputs}</div>
                     <ul style={{ margin: "4px 0 0", paddingLeft: 16, fontSize: 11.5, color: "var(--text-primary)" }}>
                       {selectedUnit.inputs.map((inp) => (
                         <li key={inp}>{inp}</li>
@@ -417,7 +413,7 @@ export default function Plant3DPage() {
                     </ul>
                   </div>
                   <div className="kv-item">
-                    <div className="kv-label">Conceptual Outputs</div>
+                    <div className="kv-label">{t.plant3d.outputs}</div>
                     <ul style={{ margin: "4px 0 0", paddingLeft: 16, fontSize: 11.5, color: "var(--text-primary)" }}>
                       {selectedUnit.outputs.map((out) => (
                         <li key={out}>{out}</li>
@@ -427,15 +423,15 @@ export default function Plant3DPage() {
                 </div>
 
                 <div className="kv-item">
-                  <div className="kv-label">Operating Parameters (Temp / Flow / Pressure / Dose)</div>
+                  <div className="kv-label">{t.plant3d.opParams}</div>
                   <div style={{ marginTop: 4, fontSize: 11.5, color: "var(--text-muted)" }}>
-                    Not available / unverified in 3D view — conceptual layout does not simulate operating setpoints.
+                    {t.plant3d.opParamsNote}
                   </div>
                 </div>
 
                 <div className="citation-card">
                   <div className="citation-top">
-                    <span className="section-label">Evidence & Source</span>
+                    <span className="section-label">{t.plant3d.evidenceSource}</span>
                     <StatusBadge
                       variant={
                         selectedUnit.evidenceKind === "literature"
@@ -465,10 +461,8 @@ export default function Plant3DPage() {
           <section className="card page-stack">
             <div className="card-header" style={{ marginBottom: 0 }}>
               <div>
-                <h3 className="card-title">Route Evidence ({selectedRoute})</h3>
-                <p className="card-subtitle">
-                  Separates literature references from illustrative spatial layout
-                </p>
+                <h3 className="card-title">{t.plant3d.routeEvidence} ({selectedRoute})</h3>
+                <p className="card-subtitle">{t.plant3d.routeEvidenceSub}</p>
               </div>
               <StatusBadge variant={statusBadgeVariant(activeRouteDef.evidenceStatus)}>
                 {activeRouteDef.evidenceStatus.replace(/_/g, " ")}
@@ -488,9 +482,9 @@ export default function Plant3DPage() {
             </div>
 
             <div className="kv-item">
-              <div className="kv-label">Rust Backend Route Sync</div>
+              <div className="kv-label">{t.plant3d.rustSyncLabel}</div>
               <div style={{ marginTop: 4, fontSize: 11.5, color: "var(--text-primary)" }}>
-                {syncState?.message ?? "Checking Tauri IPC availability…"}
+                {syncState?.message ?? t.plant3d.checkingIpc}
               </div>
               {syncedRoute && (
                 <div style={{ marginTop: 6, fontSize: 11, color: "var(--text-secondary)" }}>

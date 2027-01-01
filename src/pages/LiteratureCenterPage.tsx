@@ -15,17 +15,17 @@ import { Tooltip } from "../components/ui/Tooltip";
 type SourceFilter = "all" | ProvenanceSource["category"];
 
 export default function LiteratureCenterPage() {
-  const { settings } = useSettings();
+  const { settings, t } = useSettings();
   const [category, setCategory] = useState<SourceFilter>("all");
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [inspected, setInspected] = useState<ProvenanceSource | null>(null);
 
   const tabs: TabItem<SourceFilter>[] = [
-    { id: "all", label: "All Sources", count: ILLUSTRATIVE_SOURCES.length },
-    { id: "hydrometallurgy", label: "Hydrometallurgy" },
-    { id: "pyrometallurgy", label: "Pyrometallurgy" },
-    { id: "standards", label: "Standards" },
-    { id: "internal", label: "Internal Docs" },
+    { id: "all", label: t.literature.catAll, count: ILLUSTRATIVE_SOURCES.length },
+    { id: "hydrometallurgy", label: t.literature.catHydro },
+    { id: "pyrometallurgy", label: t.literature.catPyro },
+    { id: "standards", label: t.literature.catStandards },
+    { id: "internal", label: t.literature.catInternal },
   ];
 
   const rows = useMemo(() => {
@@ -37,7 +37,7 @@ export default function LiteratureCenterPage() {
     () => [
       {
         key: "code",
-        label: "Code",
+        label: t.literature.colCode,
         sortable: true,
         sortValue: (r) => r.code,
         render: (r) => (
@@ -48,7 +48,7 @@ export default function LiteratureCenterPage() {
       },
       {
         key: "title",
-        label: "Reference Title",
+        label: t.literature.colTitle,
         sortable: true,
         sortValue: (r) => r.title,
         render: (r) => (
@@ -62,7 +62,7 @@ export default function LiteratureCenterPage() {
       },
       {
         key: "year",
-        label: "Year",
+        label: t.literature.colYear,
         sortable: true,
         sortValue: (r) => r.year,
         align: "right",
@@ -70,12 +70,12 @@ export default function LiteratureCenterPage() {
       },
       {
         key: "category",
-        label: "Category",
+        label: t.literature.colCategory,
         render: (r) => <StatusBadge variant="neutral">{r.category}</StatusBadge>,
       },
       {
         key: "verification",
-        label: "Status",
+        label: t.literature.colStatus,
         render: (r) => (
           <StatusBadge
             variant={
@@ -91,19 +91,19 @@ export default function LiteratureCenterPage() {
         ),
       },
     ],
-    [],
+    [t.literature.colCategory, t.literature.colCode, t.literature.colStatus, t.literature.colTitle, t.literature.colYear],
   );
 
   return (
     <div className="page-stack page-enter">
-      <HonestyBanner message="Citation records shown here use placeholder metadata and synthetic DOIs solely to verify provenance layout and copy-citation interactions." />
+      <HonestyBanner message={t.literature.honestyMsg} />
 
       <div className="pill-row">
         <Tabs
           items={tabs}
           activeId={category}
           onChange={setCategory}
-          ariaLabel="Literature categories"
+          ariaLabel={t.nav.literature}
         />
 
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -130,10 +130,10 @@ export default function LiteratureCenterPage() {
             </button>
           </div>
 
-          <Tooltip content="Coming in next phase — requires Rust document indexer">
+          <Tooltip content={t.common.comingNextPhase}>
             <Button variant="primary" size="sm" disabled>
               <Upload size={13} />
-              Import BibTeX / PDF
+              {t.literature.importBtn}
             </Button>
           </Tooltip>
         </div>
@@ -156,7 +156,9 @@ export default function LiteratureCenterPage() {
             columns={columns}
             compact={settings.compactTables}
             onRowClick={setInspected}
-            searchPlaceholder="Search title, code, or author…"
+            searchPlaceholder={t.literature.searchPlaceholder}
+            emptyTitle={t.common.noMatchingRecords}
+            emptyDescription={t.common.adjustFilter}
             searchPredicate={(r, q) =>
               r.code.toLowerCase().includes(q) ||
               r.title.toLowerCase().includes(q) ||
@@ -169,7 +171,7 @@ export default function LiteratureCenterPage() {
       <Modal
         open={inspected !== null}
         onClose={() => setInspected(null)}
-        title={inspected ? `${inspected.code} — Provenance Record` : ""}
+        title={inspected ? `${inspected.code} — ${t.literature.modalTitleSuffix}` : ""}
         subtitle={inspected?.venue}
       >
         {inspected && (
@@ -182,15 +184,15 @@ export default function LiteratureCenterPage() {
             </p>
             <div className="kv-grid">
               <div className="kv-item">
-                <div className="kv-label">Year</div>
+                <div className="kv-label">{t.literature.colYear}</div>
                 <div className="kv-value mono">{inspected.year}</div>
               </div>
               <div className="kv-item">
-                <div className="kv-label">Verification</div>
+                <div className="kv-label">{t.literature.verification}</div>
                 <div className="kv-value">{inspected.verification}</div>
               </div>
               <div className="kv-item" style={{ gridColumn: "1 / -1" }}>
-                <div className="kv-label">Bound Modules</div>
+                <div className="kv-label">{t.literature.boundModules}</div>
                 <div
                   style={{
                     display: "flex",

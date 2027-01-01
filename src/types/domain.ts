@@ -8,6 +8,7 @@ export type PageId =
   | "settings";
 
 export type ThemeMode = "dark" | "light";
+export type Locale = "en" | "id";
 export type MotionPreference = "system" | "reduced" | "full";
 export type SidebarMode = "hover" | "expanded" | "collapsed";
 export type DataOrigin = "illustrative" | "backend";
@@ -15,6 +16,7 @@ export type VerificationState = "verified" | "pending-review" | "illustrative" |
 
 export interface GlobalSettings {
   theme: ThemeMode;
+  locale: Locale;
   motion: MotionPreference;
   sidebarMode: SidebarMode;
   compactTables: boolean;

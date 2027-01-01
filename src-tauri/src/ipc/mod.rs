@@ -1,3 +1,5 @@
+pub mod db_commands;
+
 use crate::classification_engine::{
     ClassificationResult, ClassificationRuleSet, classify_material,
 };

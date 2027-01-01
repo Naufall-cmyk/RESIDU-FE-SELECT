@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -7,6 +7,7 @@ import {
   Layers,
   ServerCrash,
 } from "lucide-react";
+import { useSettings } from "../context/SettingsContext";
 import {
   ILLUSTRATIVE_MATERIALS,
   ILLUSTRATIVE_SOURCES,
@@ -25,12 +26,6 @@ import { StatusBadge } from "../components/ui/StatusBadge";
 
 type PeriodKey = "7d" | "30d" | "90d";
 
-const PERIODS: { id: PeriodKey; label: string }[] = [
-  { id: "7d", label: "7 Days" },
-  { id: "30d", label: "30 Days" },
-  { id: "90d", label: "90 Days" },
-];
-
 const METRIC_ICONS = [
   <Layers size={15} key="layers" />,
   <GitBranch size={15} key="branch" />,
@@ -43,9 +38,45 @@ export default function OverviewPage({
 }: {
   onNavigate: (page: PageId) => void;
 }) {
+  const { t } = useSettings();
   const [period, setPeriod] = useState<PeriodKey>("30d");
-  const metrics = OVERVIEW_METRICS_ILLUSTRATIVE[period];
-  const lineSeries = OVERVIEW_LINE_CHART_ILLUSTRATIVE[period];
+
+  const periods: { id: PeriodKey; label: string }[] = [
+    { id: "7d", label: t.overview.period7d },
+    { id: "30d", label: t.overview.period30d },
+    { id: "90d", label: t.overview.period90d },
+  ];
+
+  const metrics = useMemo(() => {
+    const labelMap: Record<string, string> = {
+      "m-records": t.overview.metricLabels.records,
+      "m-pathways": t.overview.metricLabels.pathways,
+      "m-sources": t.overview.metricLabels.sources,
+      "m-contracts": t.overview.metricLabels.contracts,
+    };
+    return OVERVIEW_METRICS_ILLUSTRATIVE[period].map((m) => ({
+      ...m,
+      label: labelMap[m.id] ?? m.label,
+    }));
+  }, [period, t.overview.metricLabels]);
+
+  const lineSeries = useMemo(
+    () => ({
+      ...OVERVIEW_LINE_CHART_ILLUSTRATIVE[period],
+      title: t.overview.lineChartTitle,
+      subtitle: t.overview.lineChartSub,
+    }),
+    [period, t.overview.lineChartSub, t.overview.lineChartTitle],
+  );
+
+  const barSeries = useMemo(
+    () => ({
+      ...OVERVIEW_BAR_CHART_ILLUSTRATIVE,
+      title: t.overview.barChartTitle,
+      subtitle: t.overview.barChartSub,
+    }),
+    [t.overview.barChartSub, t.overview.barChartTitle],
+  );
 
   return (
     <div className="page-stack page-enter">
@@ -54,7 +85,7 @@ export default function OverviewPage({
       {/* V45 §2.4 Row 1: Period Filter Pills */}
       <div className="pill-row">
         <div className="pill-group" role="group" aria-label="Illustrative window">
-          {PERIODS.map((p) => (
+          {periods.map((p) => (
             <button
               key={p.id}
               type="button"
@@ -69,14 +100,14 @@ export default function OverviewPage({
 
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <StatusBadge variant="warning" dot>
-            Rust Backend: Offline (Phase 2+)
+            {t.overview.rustOfflineBadge}
           </StatusBadge>
           <Button
             variant="secondary"
             size="sm"
             onClick={() => onNavigate("settings")}
           >
-            Runtime Status
+            {t.overview.runtimeStatusBtn}
           </Button>
         </div>
       </div>
@@ -96,11 +127,7 @@ export default function OverviewPage({
       {/* V45 §2.4 Row 3: Wide Magenta Line/Area + Narrow Orange Bar Chart */}
       <section className="grid-analytics" aria-label="Primary analytics slots">
         <LineAreaChart series={lineSeries} height={260} accent="magenta" />
-        <BarChart
-          series={OVERVIEW_BAR_CHART_ILLUSTRATIVE}
-          height={260}
-          accent="orange"
-        />
+        <BarChart series={barSeries} height={260} accent="orange" />
       </section>
 
       {/* V45 §2.4 Row 4: Lower Insight Cards */}
@@ -108,10 +135,10 @@ export default function OverviewPage({
         <article className="card">
           <div className="card-header">
             <div>
-              <h3 className="card-title">Recent Material Slots</h3>
-              <p className="card-subtitle">Awaiting Rust assay validation</p>
+              <h3 className="card-title">{t.overview.recentMaterialsTitle}</h3>
+              <p className="card-subtitle">{t.overview.recentMaterialsSub}</p>
             </div>
-            <StatusBadge variant="illustrative">illustrative</StatusBadge>
+            <StatusBadge variant="illustrative">{t.common.illustrative}</StatusBadge>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {ILLUSTRATIVE_MATERIALS.slice(0, 3).map((mat) => (
@@ -153,7 +180,7 @@ export default function OverviewPage({
               size="sm"
               onClick={() => onNavigate("materials")}
             >
-              Open Material Analysis
+              {t.overview.openMaterialsBtn}
               <ArrowRight size={13} />
             </Button>
           </div>
@@ -162,10 +189,10 @@ export default function OverviewPage({
         <article className="card">
           <div className="card-header">
             <div>
-              <h3 className="card-title">Provenance Sources</h3>
-              <p className="card-subtitle">Citation slots linked across modules</p>
+              <h3 className="card-title">{t.overview.provenanceTitle}</h3>
+              <p className="card-subtitle">{t.overview.provenanceSub}</p>
             </div>
-            <StatusBadge variant="illustrative">illustrative</StatusBadge>
+            <StatusBadge variant="illustrative">{t.common.illustrative}</StatusBadge>
           </div>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {ILLUSTRATIVE_SOURCES.slice(0, 3).map((src) => (
@@ -221,7 +248,7 @@ export default function OverviewPage({
               size="sm"
               onClick={() => onNavigate("literature")}
             >
-              Browse Literature Center
+              {t.overview.browseLiteratureBtn}
               <ArrowRight size={13} />
             </Button>
           </div>
@@ -230,8 +257,8 @@ export default function OverviewPage({
         <article className="card">
           <div className="card-header">
             <div>
-              <h3 className="card-title">Rust IPC Readiness</h3>
-              <p className="card-subtitle">Planned backend command boundaries</p>
+              <h3 className="card-title">{t.overview.ipcTitle}</h3>
+              <p className="card-subtitle">{t.overview.ipcSub}</p>
             </div>
             <ServerCrash size={15} style={{ color: "var(--text-muted)" }} aria-hidden="true" />
           </div>
@@ -271,7 +298,7 @@ export default function OverviewPage({
               size="sm"
               onClick={() => onNavigate("decision")}
             >
-              Inspect Decision Contracts
+              {t.overview.inspectDecisionBtn}
               <ArrowRight size={13} />
             </Button>
           </div>

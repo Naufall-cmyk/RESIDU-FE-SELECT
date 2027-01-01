@@ -18,7 +18,7 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
-  const { settings, updateSetting } = useSettings();
+  const { settings, t, updateSetting } = useSettings();
   const [hovered, setHovered] = useState(false);
   const collapseTimerRef = useRef<number | null>(null);
 
@@ -109,7 +109,7 @@ export function Sidebar({
                       className={`sidebar-item ${isActive ? "active" : ""}`}
                       onClick={() => selectPage(item.id)}
                       aria-current={isActive ? "page" : undefined}
-                      title={!isExpanded ? item.label : undefined}
+                      title={!isExpanded ? t.nav[item.id] : undefined}
                     >
                       <span className="sidebar-icon" aria-hidden="true">
                         <NavIcon pageId={item.id} />
@@ -125,7 +125,7 @@ export function Sidebar({
                           />
                         )}
                       </span>
-                      <span className="sidebar-label">{item.label}</span>
+                      <span className="sidebar-label">{t.nav[item.id]}</span>
                     </button>
                   </div>
                 );
@@ -143,12 +143,12 @@ export function Sidebar({
                   className={`sidebar-item ${isActive ? "active" : ""}`}
                   onClick={() => selectPage(item.id)}
                   aria-current={isActive ? "page" : undefined}
-                  title={!isExpanded ? item.label : undefined}
+                  title={!isExpanded ? t.nav[item.id] : undefined}
                 >
                   <span className="sidebar-icon" aria-hidden="true">
                     <NavIcon pageId={item.id} />
                   </span>
-                  <span className="sidebar-label">{item.label}</span>
+                  <span className="sidebar-label">{t.nav[item.id]}</span>
                 </button>
               );
             })}
@@ -175,7 +175,9 @@ export function Sidebar({
                 )}
               </span>
               <span className="sidebar-label">
-                {settings.sidebarMode === "expanded" ? "Unpin rail" : "Pin open"}
+                {settings.sidebarMode === "expanded"
+                  ? t.sidebar.unpinRail
+                  : t.sidebar.pinOpen}
               </span>
             </button>
           </div>

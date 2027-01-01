@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { BookOpen, Check, Copy } from "lucide-react";
+import { useSettings } from "../../context/SettingsContext";
 import type { ProvenanceSource } from "../../types/domain";
 import { StatusBadge, type BadgeVariant } from "../ui/StatusBadge";
 import { Button } from "../ui/Button";
@@ -36,6 +37,7 @@ export function SourceCitationCard({
   source: ProvenanceSource;
   onInspect?: (source: ProvenanceSource) => void;
 }) {
+  const { t } = useSettings();
   const [copied, setCopied] = useState(false);
 
   async function handleCopy() {
@@ -77,11 +79,11 @@ export function SourceCitationCard({
         <div style={{ display: "flex", gap: 6 }}>
           <Button variant="ghost" size="sm" onClick={handleCopy}>
             {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? "Copied" : "Copy cite"}
+            {copied ? t.common.copied : t.common.copyCite}
           </Button>
           {onInspect && (
             <Button variant="secondary" size="sm" onClick={() => onInspect(source)}>
-              Inspect
+              {t.common.inspect}
             </Button>
           )}
         </div>
