@@ -27,6 +27,12 @@ export type DataAvailabilityStatus =
   | "uncalibrated"
   | "not_available";
 
+export const PROCEDURAL_MODEL_METADATA = {
+  representation: "illustrative",
+  origin: "procedural",
+  license: "Project-created; no external 3D asset or third-party license",
+} as const;
+
 export interface PlantUnitSpec {
   id: string;
   tag: string;

@@ -436,7 +436,8 @@ export const TRANSLATIONS: Record<Locale, Translations> = {
         "Click-through provenance linking guarantees every industrial decision returned by Rust cites its underlying literature or standard.",
     },
     plant3d: {
-      disclaimerTitle: "Conceptual 3D Process Layout — Not a validated process simulation.",
+      disclaimerTitle:
+        "Conceptual 3D Process Layout — Illustrative equipment models, not engineering drawings or a validated process simulation.",
       disclaimerBody:
         "Stream animation illustrates routing only and does not represent kinetics, mass balance, thermodynamics, or predicted Fe recovery.",
       illustrativeGeometry: "Illustrative Geometry",
