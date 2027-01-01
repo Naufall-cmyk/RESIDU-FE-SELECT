@@ -194,14 +194,17 @@ pub fn run_migrations(conn: &mut Connection) -> Result<u32, PersistenceError> {
         if mig.version <= current {
             continue;
         }
-        let tx = conn.transaction().map_err(|e| PersistenceError::MigrationFailed {
-            version: mig.version,
-            message: e.to_string(),
-        })?;
-        tx.execute_batch(mig.sql).map_err(|e| PersistenceError::MigrationFailed {
-            version: mig.version,
-            message: e.to_string(),
-        })?;
+        let tx = conn
+            .transaction()
+            .map_err(|e| PersistenceError::MigrationFailed {
+                version: mig.version,
+                message: e.to_string(),
+            })?;
+        tx.execute_batch(mig.sql)
+            .map_err(|e| PersistenceError::MigrationFailed {
+                version: mig.version,
+                message: e.to_string(),
+            })?;
         tx.execute(
             "INSERT INTO schema_migrations (version, name) VALUES (?1, ?2)",
             rusqlite::params![mig.version, mig.name],

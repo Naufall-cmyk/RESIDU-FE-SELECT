@@ -157,10 +157,7 @@ pub fn db_list_audit_records(
 }
 
 #[tauri::command]
-pub fn db_backup(
-    db: State<'_, Database>,
-    dest_path: String,
-) -> Result<String, PersistenceError> {
+pub fn db_backup(db: State<'_, Database>, dest_path: String) -> Result<String, PersistenceError> {
     let path = db.backup_to(&dest_path)?;
     Ok(path.to_string_lossy().into_owned())
 }

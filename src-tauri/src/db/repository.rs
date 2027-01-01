@@ -129,7 +129,16 @@ impl Repository {
                 id: req.id.clone(),
             });
         }
-        write_audit(&tx, "material_sample", &req.id, "update", None, None, None, None)?;
+        write_audit(
+            &tx,
+            "material_sample",
+            &req.id,
+            "update",
+            None,
+            None,
+            None,
+            None,
+        )?;
         tx.commit()?;
         Self::get_sample(conn, &req.id)
     }
@@ -267,7 +276,10 @@ impl Repository {
                 message: "Explicit confirmation required to delete a measurement record.".into(),
             });
         }
-        let affected = conn.execute("DELETE FROM material_measurements WHERE id = ?1", params![id])?;
+        let affected = conn.execute(
+            "DELETE FROM material_measurements WHERE id = ?1",
+            params![id],
+        )?;
         if affected == 0 {
             return Err(PersistenceError::NotFound {
                 entity: "material_measurement".into(),
@@ -655,10 +667,15 @@ impl Repository {
     ) -> Result<(), PersistenceError> {
         let k = key.trim().to_lowercase();
         validate_non_empty("setting.key", &k)?;
-        if k.contains("api_key") || k.contains("secret") || k.contains("password") || k.contains("token") {
+        if k.contains("api_key")
+            || k.contains("secret")
+            || k.contains("password")
+            || k.contains("token")
+        {
             return Err(PersistenceError::ValidationError {
                 field: "setting.key".into(),
-                message: "secrets/API keys must not be stored in plain local SQLite settings".into(),
+                message: "secrets/API keys must not be stored in plain local SQLite settings"
+                    .into(),
             });
         }
         let _: serde_json::Value = serde_json::from_str(value_json)?;

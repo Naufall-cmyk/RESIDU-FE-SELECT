@@ -244,18 +244,20 @@ pub fn evaluate_recovery_routes(
 ) -> Result<RouteEvaluationResult, ScientificCoreError> {
     input.validate()?;
 
-    let fe_min = rules.fe_min_wt_pct.value.ok_or_else(|| {
-        ScientificCoreError::InvalidRuleSet {
+    let fe_min = rules
+        .fe_min_wt_pct
+        .value
+        .ok_or_else(|| ScientificCoreError::InvalidRuleSet {
             rule_id: rules.fe_min_wt_pct.id.clone(),
             reason: "fe_min_wt_pct required".into(),
-        }
-    })?;
-    let fe_max = rules.fe_max_wt_pct.value.ok_or_else(|| {
-        ScientificCoreError::InvalidRuleSet {
+        })?;
+    let fe_max = rules
+        .fe_max_wt_pct
+        .value
+        .ok_or_else(|| ScientificCoreError::InvalidRuleSet {
             rule_id: rules.fe_max_wt_pct.id.clone(),
             reason: "fe_max_wt_pct required".into(),
-        }
-    })?;
+        })?;
 
     let has_fe = input.total_fe_xrf.is_some();
     let has_xrd = input
@@ -277,23 +279,80 @@ pub fn evaluate_recovery_routes(
 
     let assessments = vec![
         eval_j1(has_xrd, has_magnetite, rules, registry),
-        eval_j2(input, has_fe, has_xrd, fe_in_window, has_oxide, fe_min, fe_max, rules, registry),
-        eval_j3(has_fe, has_xrd, fe_in_window, has_oxide, lib_obs, fe_min, fe_max, rules, registry),
-        eval_j4(input, has_fe, has_xrd, fe_in_window, has_oxide, fe_min, fe_max, rules, registry),
+        eval_j2(
+            input,
+            has_fe,
+            has_xrd,
+            fe_in_window,
+            has_oxide,
+            fe_min,
+            fe_max,
+            rules,
+            registry,
+        ),
+        eval_j3(
+            has_fe,
+            has_xrd,
+            fe_in_window,
+            has_oxide,
+            lib_obs,
+            fe_min,
+            fe_max,
+            rules,
+            registry,
+        ),
+        eval_j4(
+            input,
+            has_fe,
+            has_xrd,
+            fe_in_window,
+            has_oxide,
+            fe_min,
+            fe_max,
+            rules,
+            registry,
+        ),
         eval_j5(has_xrd, has_goethite, rules, registry),
     ];
 
     let mut uncalibrated = Vec::new();
     for (id, status) in [
-        (&rules.fe_min_wt_pct.id, rules.fe_min_wt_pct.verification_status),
-        (&rules.fe_max_wt_pct.id, rules.fe_max_wt_pct.verification_status),
-        (&rules.j1_magnetite_rule.id, rules.j1_magnetite_rule.verification_status),
-        (&rules.j2_low_temp_h2_rule.id, rules.j2_low_temp_h2_rule.verification_status),
-        (&rules.j3_high_temp_h2_rule.id, rules.j3_high_temp_h2_rule.verification_status),
-        (&rules.j4_carbothermal_rule.id, rules.j4_carbothermal_rule.verification_status),
-        (&rules.j5_hydrochemical_rule.id, rules.j5_hydrochemical_rule.verification_status),
-        (&rules.j2_naoh_limit_wt_pct.id, rules.j2_naoh_limit_wt_pct.verification_status),
-        (&rules.energy_balance_rule.id, rules.energy_balance_rule.verification_status),
+        (
+            &rules.fe_min_wt_pct.id,
+            rules.fe_min_wt_pct.verification_status,
+        ),
+        (
+            &rules.fe_max_wt_pct.id,
+            rules.fe_max_wt_pct.verification_status,
+        ),
+        (
+            &rules.j1_magnetite_rule.id,
+            rules.j1_magnetite_rule.verification_status,
+        ),
+        (
+            &rules.j2_low_temp_h2_rule.id,
+            rules.j2_low_temp_h2_rule.verification_status,
+        ),
+        (
+            &rules.j3_high_temp_h2_rule.id,
+            rules.j3_high_temp_h2_rule.verification_status,
+        ),
+        (
+            &rules.j4_carbothermal_rule.id,
+            rules.j4_carbothermal_rule.verification_status,
+        ),
+        (
+            &rules.j5_hydrochemical_rule.id,
+            rules.j5_hydrochemical_rule.verification_status,
+        ),
+        (
+            &rules.j2_naoh_limit_wt_pct.id,
+            rules.j2_naoh_limit_wt_pct.verification_status,
+        ),
+        (
+            &rules.energy_balance_rule.id,
+            rules.energy_balance_rule.verification_status,
+        ),
     ] {
         if status.blocks_final_recommendation() {
             uncalibrated.push(format!("{id} ({status:?})"));
@@ -389,7 +448,9 @@ fn eval_j2(
     let mut unsatisfied = Vec::new();
     let mut missing = Vec::new();
     let mut reasons = Vec::new();
-    let mut risks = vec!["NaOH additions above 20 wt% lower Fe recovery and increase Na burden in tailings.".into()];
+    let mut risks = vec![
+        "NaOH additions above 20 wt% lower Fe recovery and increase Na burden in tailings.".into(),
+    ];
 
     if let Some(naoh) = input
         .processing_history
@@ -427,7 +488,9 @@ fn eval_j2(
         reasons.push("Missing required XRF/XRD input prevents J2 evaluation.".into());
         RouteStatus::CannotEvaluate
     } else {
-        reasons.push("Oxide/oxyhydroxide phase present and Fe total lies within literature window.".into());
+        reasons.push(
+            "Oxide/oxyhydroxide phase present and Fe total lies within literature window.".into(),
+        );
         RouteStatus::TestPriority
     };
 
@@ -492,14 +555,17 @@ fn eval_j3(
             missing.push("fe_liberation".into());
         }
         LiberationObservation::PartiallyIntergrown | LiberationObservation::DominantAssociation => {
-            unsatisfied.push("Fe liberation not confirmed (intergrowth/association reported)".into());
+            unsatisfied
+                .push("Fe liberation not confirmed (intergrowth/association reported)".into());
         }
     }
 
     // Per literature Table 2 & §D: high metallization (97%) does NOT equal physical separability,
     // so J3 is capped at ConditionalTest while rule verification status is not `Verified`.
     let status = if !unsatisfied.is_empty() {
-        reasons.push("J3 prerequisites failed (base J2 window/phase or Fe liberation unsatisfied).".into());
+        reasons.push(
+            "J3 prerequisites failed (base J2 window/phase or Fe liberation unsatisfied).".into(),
+        );
         RouteStatus::NotRecommended
     } else if !missing.is_empty() {
         reasons.push("Missing data (e.g., Fe liberation) prevents full J3 screening; held as conditional test.".into());
@@ -508,7 +574,11 @@ fn eval_j3(
         } else {
             RouteStatus::ConditionalTest
         }
-    } else if rules.j3_high_temp_h2_rule.verification_status.blocks_final_recommendation() {
+    } else if rules
+        .j3_high_temp_h2_rule
+        .verification_status
+        .blocks_final_recommendation()
+    {
         reasons.push(
             "J3 prerequisites met, but literature caps J3 at conditional_test because metallization does not guarantee magnetic separability.".into(),
         );
@@ -556,7 +626,8 @@ fn eval_j4(
     let mut unsatisfied = Vec::new();
     let mut missing = Vec::new();
     let mut reasons = Vec::new();
-    let mut risks = vec!["Sodium salt addition introduces Na waste load; omission traps Fe in matrix.".into()];
+    let mut risks =
+        vec!["Sodium salt addition introduces Na waste load; omission traps Fe in matrix.".into()];
 
     if !has_fe {
         missing.push("total_fe_xrf".into());
@@ -574,15 +645,14 @@ fn eval_j4(
         unsatisfied.push("No oxide or oxyhydroxide Fe phase detected".into());
     }
 
-    if input.p90_um.is_none() {
+    if let Some(p90) = &input.p90_um {
+        risks.push(format!(
+            "Reported P90 ({:.1} µm): verify against carbothermal feed size reference (Rao 2013 / Zhu 2012) before magnetic separation.",
+            p90.value
+        ));
+    } else {
         missing.push("p90_um".into());
-        risks.push("P90 missing; J4 reference condition specifies P90 <= 74 µm before magnetic separation.".into());
-    } else if let Some(p90) = &input.p90_um {
-        if p90.value <= 74.0 {
-            satisfied.push(format!("P90 ({:.1} µm) <= 74 µm reference", p90.value));
-        } else {
-            risks.push(format!("P90 ({:.1} µm) exceeds 74 µm reference; grinding needed.", p90.value));
-        }
+        risks.push("P90 missing; verify feed size condition prior to magnetic separation.".into());
     }
 
     let status = if !unsatisfied.is_empty() {
@@ -592,7 +662,8 @@ fn eval_j4(
         reasons.push("Missing required XRF/XRD inputs prevents J4 evaluation.".into());
         RouteStatus::CannotEvaluate
     } else {
-        reasons.push("Oxide/oxyhydroxide phase present and Fe total within literature window.".into());
+        reasons
+            .push("Oxide/oxyhydroxide phase present and Fe total within literature window.".into());
         RouteStatus::TestPriority
     };
 
@@ -633,12 +704,18 @@ fn eval_j5(
         RouteStatus::CannotEvaluate
     } else if !has_goethite {
         unsatisfied.push("Goethite detected by XRD".into());
-        reasons.push("No goethite detected by XRD; hematite-rich feeds convert incompletely via J5.".into());
+        reasons.push(
+            "No goethite detected by XRD; hematite-rich feeds convert incompletely via J5.".into(),
+        );
         RouteStatus::NotRecommended
     } else {
         satisfied.push("Goethite detected by XRD".into());
         // Rule is explicitly Uncalibrated because goethite numeric fraction cutoff is absent!
-        if rules.j5_hydrochemical_rule.verification_status.blocks_final_recommendation() {
+        if rules
+            .j5_hydrochemical_rule
+            .verification_status
+            .blocks_final_recommendation()
+        {
             reasons.push(
                 "Goethite present, but minimum quantitative goethite fraction is uncalibrated; held as conditional_test.".into(),
             );
@@ -663,7 +740,8 @@ fn eval_j5(
         unsatisfied_criteria: unsatisfied,
         missing_data: missing,
         process_risks: vec![
-            "High alkalinity condition (360 g/L Na2O at 120 °C); residual Na2O reported at 1.45%.".into(),
+            "High alkalinity condition (360 g/L Na2O at 120 °C); residual Na2O reported at 1.45%."
+                .into(),
             "Quantitative goethite fraction cutoff is uncalibrated.".into(),
         ],
         supporting_study_count: rules.j5_hydrochemical_rule.source_ids.len(),
@@ -672,7 +750,10 @@ fn eval_j5(
     }
 }
 
-fn build_evidence(rule: &CriterionRule<String>, registry: &LiteratureRegistry) -> Vec<EvidenceRecord> {
+fn build_evidence(
+    rule: &CriterionRule<String>,
+    registry: &LiteratureRegistry,
+) -> Vec<EvidenceRecord> {
     let mut unique = BTreeSet::new();
     rule.source_ids
         .iter()

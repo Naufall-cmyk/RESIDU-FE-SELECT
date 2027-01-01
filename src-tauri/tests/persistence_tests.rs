@@ -147,14 +147,14 @@ fn test_foreign_key_enforcement_and_data_class_separation() {
                 recorded_date: "2027-01-01".into(),
             },
         );
-        assert!(matches!(fk_err, Err(PersistenceError::ForeignKeyViolation { .. })));
+        assert!(matches!(
+            fk_err,
+            Err(PersistenceError::ForeignKeyViolation { .. })
+        ));
 
         // Cascade delete removes child measurements
         Repository::delete_sample(conn, &user_sample.id, true)?;
-        assert!(
-            Repository::list_measurements_for_sample(conn, &user_sample.id)?
-                .is_empty()
-        );
+        assert!(Repository::list_measurements_for_sample(conn, &user_sample.id)?.is_empty());
         Ok(())
     })
     .unwrap();
@@ -264,7 +264,10 @@ fn test_scenarios_literature_settings_and_secret_guard() {
                 verification_status: "literature_backed".into(),
             },
         )?;
-        assert_eq!(Repository::list_literature(conn, Some(DataClass::Literature))?.len(), 1);
+        assert_eq!(
+            Repository::list_literature(conn, Some(DataClass::Literature))?.len(),
+            1
+        );
 
         // Settings allow UI preferences and block secrets
         Repository::set_setting(conn, "theme", r#""dark""#)?;
@@ -324,7 +327,8 @@ fn test_sqlite_backup_and_confirmed_restore() {
     })
     .unwrap();
 
-    db.restore_from(&backup_path, true).expect("confirmed restore");
+    db.restore_from(&backup_path, true)
+        .expect("confirmed restore");
     db.with_conn(|conn| {
         let restored = Repository::list_samples(conn, None)?;
         assert_eq!(restored.len(), 1);

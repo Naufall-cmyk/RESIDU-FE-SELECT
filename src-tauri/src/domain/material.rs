@@ -207,19 +207,18 @@ impl MaterialCharacterizationInput {
     }
 
     pub fn has_non_oxide_phase(&self) -> bool {
-        self.fe_bearing_phases_xrd
-            .as_ref()
-            .is_some_and(|xrd| xrd.value.iter().any(|p| p.family() == PhaseFamily::NonOxide))
+        self.fe_bearing_phases_xrd.as_ref().is_some_and(|xrd| {
+            xrd.value
+                .iter()
+                .any(|p| p.family() == PhaseFamily::NonOxide)
+        })
     }
 
     pub fn has_oxide_or_oxyhydroxide(&self) -> bool {
         self.fe_bearing_phases_xrd.as_ref().is_some_and(|xrd| {
-            xrd.value.iter().any(|p| {
-                matches!(
-                    p.family(),
-                    PhaseFamily::Oxide | PhaseFamily::Oxyhydroxide
-                )
-            })
+            xrd.value
+                .iter()
+                .any(|p| matches!(p.family(), PhaseFamily::Oxide | PhaseFamily::Oxyhydroxide))
         })
     }
 

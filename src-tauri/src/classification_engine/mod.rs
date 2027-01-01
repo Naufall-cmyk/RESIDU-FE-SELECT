@@ -161,18 +161,20 @@ impl ClassificationRuleSet {
     }
 
     pub fn validate(&self) -> Result<(), ScientificCoreError> {
-        let fe_min = self.fe_min_wt_pct.value.ok_or_else(|| {
-            ScientificCoreError::InvalidRuleSet {
-                rule_id: self.fe_min_wt_pct.id.clone(),
-                reason: "fe_min_wt_pct value is required".into(),
-            }
-        })?;
-        let fe_max = self.fe_max_wt_pct.value.ok_or_else(|| {
-            ScientificCoreError::InvalidRuleSet {
-                rule_id: self.fe_max_wt_pct.id.clone(),
-                reason: "fe_max_wt_pct value is required".into(),
-            }
-        })?;
+        let fe_min =
+            self.fe_min_wt_pct
+                .value
+                .ok_or_else(|| ScientificCoreError::InvalidRuleSet {
+                    rule_id: self.fe_min_wt_pct.id.clone(),
+                    reason: "fe_min_wt_pct value is required".into(),
+                })?;
+        let fe_max =
+            self.fe_max_wt_pct
+                .value
+                .ok_or_else(|| ScientificCoreError::InvalidRuleSet {
+                    rule_id: self.fe_max_wt_pct.id.clone(),
+                    reason: "fe_max_wt_pct value is required".into(),
+                })?;
         if !fe_min.is_finite() || !fe_max.is_finite() || fe_min >= fe_max {
             return Err(ScientificCoreError::InvalidRuleSet {
                 rule_id: "CLS-FE-WINDOW".into(),
@@ -242,13 +244,31 @@ pub fn classify_material(
     // Track uncalibrated/unverified rules transparently.
     let mut unverified_rules = Vec::new();
     for (id, status) in [
-        (&rules.fe_min_wt_pct.id, rules.fe_min_wt_pct.verification_status),
-        (&rules.fe_max_wt_pct.id, rules.fe_max_wt_pct.verification_status),
-        (&rules.oxide_phase_policy.id, rules.oxide_phase_policy.verification_status),
+        (
+            &rules.fe_min_wt_pct.id,
+            rules.fe_min_wt_pct.verification_status,
+        ),
+        (
+            &rules.fe_max_wt_pct.id,
+            rules.fe_max_wt_pct.verification_status,
+        ),
+        (
+            &rules.oxide_phase_policy.id,
+            rules.oxide_phase_policy.verification_status,
+        ),
         (&rules.p90_max_um.id, rules.p90_max_um.verification_status),
-        (&rules.sulfate_roast_min_temp_c.id, rules.sulfate_roast_min_temp_c.verification_status),
-        (&rules.numeric_liberation_cutoff.id, rules.numeric_liberation_cutoff.verification_status),
-        (&rules.residual_sulfate_cutoff.id, rules.residual_sulfate_cutoff.verification_status),
+        (
+            &rules.sulfate_roast_min_temp_c.id,
+            rules.sulfate_roast_min_temp_c.verification_status,
+        ),
+        (
+            &rules.numeric_liberation_cutoff.id,
+            rules.numeric_liberation_cutoff.verification_status,
+        ),
+        (
+            &rules.residual_sulfate_cutoff.id,
+            rules.residual_sulfate_cutoff.verification_status,
+        ),
     ] {
         if status.blocks_final_recommendation() {
             unverified_rules.push(format!("{id} ({status:?})"));
@@ -429,13 +449,27 @@ pub fn classify_material(
         });
     }
 
-    // 5. P90 check (optional; missing or above cutoff => Class II)
+    // 5. P90 check (optional; missing, uncalibrated rule, or above cutoff => Class II)
     let mut requires_class_ii = false;
-    let p90_limit = rules.p90_max_um.value.unwrap_or(74.0);
     used_sources.extend(rules.p90_max_um.source_ids.iter().cloned());
 
-    match &input.p90_um {
-        Some(p90) if p90.value <= p90_limit => {
+    match (rules.p90_max_um.value, &input.p90_um) {
+        (None, obs) => {
+            requires_class_ii = true;
+            reasons.push("P90 threshold is uncalibrated (no rule value supplied); cannot confirm magnetic feed readiness.".into());
+            checks.push(CriterionCheck {
+                criterion_id: rules.p90_max_um.id.clone(),
+                label: "P90 particle size".into(),
+                outcome: CheckOutcome::Uncalibrated,
+                observed: obs.as_ref().map(|p| format!("{:.2} µm", p.value)),
+                threshold_summary: "Uncalibrated (no threshold value)".into(),
+                unit: Some(Unit::Micrometer),
+                verification_status: VerificationStatus::Uncalibrated,
+                source_ids: rules.p90_max_um.source_ids.clone(),
+                note: "Rule value absent; engine does not fall back to an assumed number.".into(),
+            });
+        }
+        (Some(p90_limit), Some(p90)) if p90.value <= p90_limit => {
             checks.push(CriterionCheck {
                 criterion_id: rules.p90_max_um.id.clone(),
                 label: "P90 particle size".into(),
@@ -448,7 +482,7 @@ pub fn classify_material(
                 note: rules.p90_max_um.notes.clone(),
             });
         }
-        Some(p90) => {
+        (Some(p90_limit), Some(p90)) => {
             requires_class_ii = true;
             reasons.push(format!(
                 "P90 ({:.2} µm) exceeds indicative literature threshold ({p90_limit:.1} µm) — grinding pretreatment needed.",
@@ -466,9 +500,11 @@ pub fn classify_material(
                 note: rules.p90_max_um.notes.clone(),
             });
         }
-        None => {
+        (Some(p90_limit), None) => {
             requires_class_ii = true;
-            reasons.push("P90 particle size is missing; cannot confirm magnetic feed readiness.".into());
+            reasons.push(
+                "P90 particle size is missing; cannot confirm magnetic feed readiness.".into(),
+            );
             checks.push(CriterionCheck {
                 criterion_id: rules.p90_max_um.id.clone(),
                 label: "P90 particle size".into(),
@@ -484,7 +520,6 @@ pub fn classify_material(
     }
 
     // 6. Prior sulfate roasting temperature check (if applicable)
-    let temp_min = rules.sulfate_roast_min_temp_c.value.unwrap_or(700.0);
     if let Some(roast) = input
         .processing_history
         .as_ref()
@@ -492,8 +527,26 @@ pub fn classify_material(
         && roast.performed
     {
         used_sources.extend(rules.sulfate_roast_min_temp_c.source_ids.iter().cloned());
-        match &roast.temperature {
-            Some(temp) if temp.value >= temp_min => {
+        match (rules.sulfate_roast_min_temp_c.value, &roast.temperature) {
+            (None, obs) => {
+                requires_class_ii = true;
+                reasons.push(
+                    "Sulfate roasting threshold is uncalibrated (no rule value supplied).".into(),
+                );
+                checks.push(CriterionCheck {
+                    criterion_id: rules.sulfate_roast_min_temp_c.id.clone(),
+                    label: "Prior sulfate roasting temperature".into(),
+                    outcome: CheckOutcome::Uncalibrated,
+                    observed: obs.as_ref().map(|t| format!("{:.1} °C", t.value)),
+                    threshold_summary: "Uncalibrated (no threshold value)".into(),
+                    unit: Some(Unit::Celsius),
+                    verification_status: VerificationStatus::Uncalibrated,
+                    source_ids: rules.sulfate_roast_min_temp_c.source_ids.clone(),
+                    note: "Rule value absent; engine does not fall back to an assumed temperature."
+                        .into(),
+                });
+            }
+            (Some(temp_min), Some(temp)) if temp.value >= temp_min => {
                 checks.push(CriterionCheck {
                     criterion_id: rules.sulfate_roast_min_temp_c.id.clone(),
                     label: "Prior sulfate roasting temperature".into(),
@@ -506,7 +559,7 @@ pub fn classify_material(
                     note: rules.sulfate_roast_min_temp_c.notes.clone(),
                 });
             }
-            Some(temp) => {
+            (Some(temp_min), Some(temp)) => {
                 requires_class_ii = true;
                 reasons.push(format!(
                     "Sulfate roasting temperature ({:.1} °C) is below literature decomposition point ({temp_min:.0} °C); Fe state uncertain.",
@@ -524,7 +577,7 @@ pub fn classify_material(
                     note: rules.sulfate_roast_min_temp_c.notes.clone(),
                 });
             }
-            None => {
+            (Some(temp_min), None) => {
                 requires_class_ii = true;
                 reasons.push(
                     "Sulfate roasting performed, but roasting temperature is missing; Fe state uncertain.".into(),
@@ -543,12 +596,17 @@ pub fn classify_material(
             }
         }
     } else {
+        let threshold_summary = rules
+            .sulfate_roast_min_temp_c
+            .value
+            .map(|v| format!(">= {v:.0} °C (if applicable)"))
+            .unwrap_or_else(|| "Uncalibrated (if applicable)".into());
         checks.push(CriterionCheck {
             criterion_id: rules.sulfate_roast_min_temp_c.id.clone(),
             label: "Prior sulfate roasting temperature".into(),
             outcome: CheckOutcome::NotApplicable,
             observed: Some("No sulfate roasting history reported".into()),
-            threshold_summary: format!(">= {temp_min:.0} °C (if applicable)"),
+            threshold_summary,
             unit: Some(Unit::Celsius),
             verification_status: rules.sulfate_roast_min_temp_c.verification_status,
             source_ids: rules.sulfate_roast_min_temp_c.source_ids.clone(),

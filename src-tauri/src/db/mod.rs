@@ -53,9 +53,12 @@ impl Database {
     where
         F: FnOnce(&mut Connection) -> Result<T, PersistenceError>,
     {
-        let mut guard = self.conn.lock().map_err(|_| PersistenceError::DatabaseError {
-            message: "database mutex poisoned".into(),
-        })?;
+        let mut guard = self
+            .conn
+            .lock()
+            .map_err(|_| PersistenceError::DatabaseError {
+                message: "database mutex poisoned".into(),
+            })?;
         f(&mut guard)
     }
 
@@ -108,13 +111,19 @@ impl Database {
         }
         drop(check_conn);
 
-        let target = self.path.as_ref().ok_or_else(|| PersistenceError::DatabaseError {
-            message: "restore is not supported for in-memory databases".into(),
-        })?;
+        let target = self
+            .path
+            .as_ref()
+            .ok_or_else(|| PersistenceError::DatabaseError {
+                message: "restore is not supported for in-memory databases".into(),
+            })?;
 
-        let mut guard = self.conn.lock().map_err(|_| PersistenceError::DatabaseError {
-            message: "database mutex poisoned".into(),
-        })?;
+        let mut guard = self
+            .conn
+            .lock()
+            .map_err(|_| PersistenceError::DatabaseError {
+                message: "database mutex poisoned".into(),
+            })?;
         // Release the live file handle (and flush/drop WAL state) before overwriting on Windows.
         let temp_conn = Connection::open_in_memory()?;
         let old_conn = std::mem::replace(&mut *guard, temp_conn);

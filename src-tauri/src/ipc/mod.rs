@@ -3,12 +3,8 @@ pub mod db_commands;
 use crate::classification_engine::{
     ClassificationResult, ClassificationRuleSet, classify_material,
 };
-use crate::domain::{
-    LiteratureRegistry, MaterialCharacterizationInput, ScientificCoreError,
-};
-use crate::route_engine::{
-    RouteEvaluationResult, RouteRuleSet, evaluate_recovery_routes,
-};
+use crate::domain::{LiteratureRegistry, MaterialCharacterizationInput, ScientificCoreError};
+use crate::route_engine::{RouteEvaluationResult, RouteRuleSet, evaluate_recovery_routes};
 
 #[tauri::command]
 pub fn validate_material_input(

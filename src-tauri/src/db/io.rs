@@ -185,7 +185,9 @@ pub fn import_measurements_csv(
                     errors.push(CsvRowError {
                         row_number,
                         field: "value".into(),
-                        message: format!("`{parameter_key}` requires a numeric value, got `{raw_value}`"),
+                        message: format!(
+                            "`{parameter_key}` requires a numeric value, got `{raw_value}`"
+                        ),
                     });
                     row_ok = false;
                     (None, None)
@@ -198,7 +200,11 @@ pub fn import_measurements_csv(
         if row_ok {
             parsed_rows.push(ParsedRow {
                 sample_code,
-                name: if name.is_empty() { "Unnamed Sample".into() } else { name },
+                name: if name.is_empty() {
+                    "Unnamed Sample".into()
+                } else {
+                    name
+                },
                 data_class,
                 sample_date,
                 parameter_key,

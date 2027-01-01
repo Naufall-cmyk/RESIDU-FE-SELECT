@@ -243,7 +243,10 @@ fn test_strict_validation_errors() {
     // Empty sample_id
     let mut bad = build_s1_to_s8_fixtures()[0].2.clone();
     bad.sample_id = "   ".into();
-    assert!(matches!(bad.validate(), Err(ScientificCoreError::EmptySampleId)));
+    assert!(matches!(
+        bad.validate(),
+        Err(ScientificCoreError::EmptySampleId)
+    ));
 
     // NaN Fe value
     let mut bad_nan = build_s1_to_s8_fixtures()[0].2.clone();
@@ -303,16 +306,17 @@ fn test_classification_engine_s1_to_s8_fixtures() {
         ("S8", MaterialClass::ClassI, DataCompleteness::High),
     ];
 
-    for ((id, desc, input), (exp_id, exp_class, exp_comp)) in
-        fixtures.iter().zip(expected.iter())
-    {
+    for ((id, desc, input), (exp_id, exp_class, exp_comp)) in fixtures.iter().zip(expected.iter()) {
         assert_eq!(id, exp_id);
         let res = classify_material(input, &rules, &registry).expect(desc);
         assert_eq!(
             res.material_class, *exp_class,
             "Fixture {id} ({desc}) produced unexpected class"
         );
-        assert_eq!(res.completeness, *exp_comp, "Fixture {id} completeness mismatch");
+        assert_eq!(
+            res.completeness, *exp_comp,
+            "Fixture {id} completeness mismatch"
+        );
         assert!(
             !res.uncalibrated_or_unverified_rules.is_empty(),
             "Uncalibrated/unverified rules must be surfaced transparently"
@@ -329,13 +333,15 @@ fn test_missing_sulfate_roast_temp_and_low_temp_yield_class_ii() {
     let registry = LiteratureRegistry::project_paper_defaults();
 
     let mut missing_temp = build_s1_to_s8_fixtures()[0].2.clone();
-    missing_temp.processing_history.as_mut().unwrap().sulfate_roasting = Some(
-        SulfateRoastingRecord {
-            performed: true,
-            temperature: None,
-            reagent_note: Some("Temp not recorded".into()),
-        },
-    );
+    missing_temp
+        .processing_history
+        .as_mut()
+        .unwrap()
+        .sulfate_roasting = Some(SulfateRoastingRecord {
+        performed: true,
+        temperature: None,
+        reagent_note: Some("Temp not recorded".into()),
+    });
     let res = classify_material(&missing_temp, &rules, &registry).unwrap();
     assert_eq!(res.material_class, MaterialClass::ClassII);
     assert!(
@@ -344,13 +350,15 @@ fn test_missing_sulfate_roast_temp_and_low_temp_yield_class_ii() {
     );
 
     let mut low_temp = build_s1_to_s8_fixtures()[0].2.clone();
-    low_temp.processing_history.as_mut().unwrap().sulfate_roasting = Some(
-        SulfateRoastingRecord {
-            performed: true,
-            temperature: Some(roast_temp(650.0, "FIXTURE-LOW-ROAST")),
-            reagent_note: None,
-        },
-    );
+    low_temp
+        .processing_history
+        .as_mut()
+        .unwrap()
+        .sulfate_roasting = Some(SulfateRoastingRecord {
+        performed: true,
+        temperature: Some(roast_temp(650.0, "FIXTURE-LOW-ROAST")),
+        reagent_note: None,
+    });
     let res_low = classify_material(&low_temp, &rules, &registry).unwrap();
     assert_eq!(res_low.material_class, MaterialClass::ClassII);
 }
@@ -378,7 +386,10 @@ fn test_route_engine_all_five_routes_and_unverified_blocks_final_rec() {
     assert_eq!(find(RouteId::J4).status, RouteStatus::TestPriority);
     // J5 capped at ConditionalTest because numeric goethite cutoff is Uncalibrated
     assert_eq!(find(RouteId::J5).status, RouteStatus::ConditionalTest);
-    assert_eq!(find(RouteId::J5).verification_status, VerificationStatus::Uncalibrated);
+    assert_eq!(
+        find(RouteId::J5).verification_status,
+        VerificationStatus::Uncalibrated
+    );
 
     // Every route must carry evidence & DOI traceability
     for route in &res.assessments {
@@ -391,10 +402,19 @@ fn test_route_engine_all_five_routes_and_unverified_blocks_final_rec() {
     // Proves route engine evaluates directly from raw parameters, NOT material class!
     let s6 = &build_s1_to_s8_fixtures()[5].2;
     let res_s6 = evaluate_recovery_routes(s6, &rules, &registry).unwrap();
-    let find_s6 = |id: RouteId| res_s6.assessments.iter().find(|a| a.route_id == id).unwrap();
+    let find_s6 = |id: RouteId| {
+        res_s6
+            .assessments
+            .iter()
+            .find(|a| a.route_id == id)
+            .unwrap()
+    };
     assert_eq!(find_s6(RouteId::J1).status, RouteStatus::NotRecommended);
     assert_eq!(find_s6(RouteId::J2).status, RouteStatus::CannotEvaluate);
-    assert_eq!(find_s6(RouteId::J2).confidence, ConfidenceLevel::InsufficientEvidence);
+    assert_eq!(
+        find_s6(RouteId::J2).confidence,
+        ConfidenceLevel::InsufficientEvidence
+    );
     assert_eq!(find_s6(RouteId::J3).status, RouteStatus::CannotEvaluate);
     assert_eq!(find_s6(RouteId::J4).status, RouteStatus::CannotEvaluate);
     assert_eq!(find_s6(RouteId::J5).status, RouteStatus::NotRecommended);
@@ -410,7 +430,11 @@ fn test_route_engine_all_five_routes_and_unverified_blocks_final_rec() {
         "FIXTURE-NAOH-25",
     ));
     let res_naoh = evaluate_recovery_routes(&high_naoh, &rules, &registry).unwrap();
-    let j2 = res_naoh.assessments.iter().find(|a| a.route_id == RouteId::J2).unwrap();
+    let j2 = res_naoh
+        .assessments
+        .iter()
+        .find(|a| a.route_id == RouteId::J2)
+        .unwrap();
     assert!(j2.process_risks.iter().any(|r| r.contains("25.0 wt%")));
 
     // IPC round-trip serialization check
@@ -448,13 +472,36 @@ fn test_engine_isolation_class_never_dictates_route() {
 
     // Calling classification engine did not alter J1, J2, J4, J5 statuses
     for route_id in [RouteId::J1, RouteId::J2, RouteId::J4, RouteId::J5] {
-        let sa = rte_a.assessments.iter().find(|a| a.route_id == route_id).unwrap().status;
-        let sb = rte_b.assessments.iter().find(|a| a.route_id == route_id).unwrap().status;
-        assert_eq!(sa, sb, "Route {route_id:?} unexpectedly depended on MaterialClass");
+        let sa = rte_a
+            .assessments
+            .iter()
+            .find(|a| a.route_id == route_id)
+            .unwrap()
+            .status;
+        let sb = rte_b
+            .assessments
+            .iter()
+            .find(|a| a.route_id == route_id)
+            .unwrap()
+            .status;
+        assert_eq!(
+            sa, sb,
+            "Route {route_id:?} unexpectedly depended on MaterialClass"
+        );
     }
     // J3 changes solely because its OWN liberation criterion changed — not because of MaterialClass!
-    let j3_a = rte_a.assessments.iter().find(|a| a.route_id == RouteId::J3).unwrap().status;
-    let j3_b = rte_b.assessments.iter().find(|a| a.route_id == RouteId::J3).unwrap().status;
+    let j3_a = rte_a
+        .assessments
+        .iter()
+        .find(|a| a.route_id == RouteId::J3)
+        .unwrap()
+        .status;
+    let j3_b = rte_b
+        .assessments
+        .iter()
+        .find(|a| a.route_id == RouteId::J3)
+        .unwrap()
+        .status;
     assert_eq!(j3_a, RouteStatus::ConditionalTest);
     assert_eq!(j3_b, RouteStatus::NotRecommended);
 
@@ -524,9 +571,18 @@ fn test_1000_permutations_order_invariance() {
         let cls = classify_material(&candidate, &cls_rules, &registry).unwrap();
         let rte = evaluate_recovery_routes(&candidate, &rte_rules, &registry).unwrap();
 
-        assert_eq!(cls.material_class, ref_cls.material_class, "permutation {i} changed class");
-        assert_eq!(cls.criterion_checks, ref_cls.criterion_checks, "permutation {i} changed checks");
-        assert_eq!(rte.assessments, ref_rte.assessments, "permutation {i} changed routes");
+        assert_eq!(
+            cls.material_class, ref_cls.material_class,
+            "permutation {i} changed class"
+        );
+        assert_eq!(
+            cls.criterion_checks, ref_cls.criterion_checks,
+            "permutation {i} changed checks"
+        );
+        assert_eq!(
+            rte.assessments, ref_rte.assessments,
+            "permutation {i} changed routes"
+        );
     }
 }
 
@@ -561,8 +617,7 @@ fn test_sensitivity_plus_minus_10_pct_across_64_cases() {
                             perturbed.fe_max_wt_pct.value.map(|v| v * factor);
                     }
                     "p90_max" => {
-                        perturbed.p90_max_um.value =
-                            perturbed.p90_max_um.value.map(|v| v * factor);
+                        perturbed.p90_max_um.value = perturbed.p90_max_um.value.map(|v| v * factor);
                     }
                     "roast_temp_min" => {
                         perturbed.sulfate_roast_min_temp_c.value =

@@ -74,7 +74,10 @@ impl fmt::Display for ScientificCoreError {
                 "missing provenance component `{missing_component}` on `{field}`"
             ),
             ScientificCoreError::InvalidDateFormat { field, value } => {
-                write!(f, "invalid ISO date `{value}` on `{field}` (expected YYYY-MM-DD)")
+                write!(
+                    f,
+                    "invalid ISO date `{value}` on `{field}` (expected YYYY-MM-DD)"
+                )
             }
             ScientificCoreError::InvalidRuleSet { rule_id, reason } => {
                 write!(f, "invalid rule configuration `{rule_id}`: {reason}")
