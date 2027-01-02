@@ -364,7 +364,7 @@ fn test_missing_sulfate_roast_temp_and_low_temp_yield_class_ii() {
 }
 
 #[test]
-fn test_route_engine_all_five_routes_and_unverified_blocks_final_rec() {
+fn test_route_engine_six_routes_and_unverified_blocks_final_rec() {
     let rules = RouteRuleSet::project_literature_defaults();
     let registry = LiteratureRegistry::project_paper_defaults();
 
@@ -372,14 +372,15 @@ fn test_route_engine_all_five_routes_and_unverified_blocks_final_rec() {
     let s8 = &build_s1_to_s8_fixtures()[7].2;
     let res = evaluate_recovery_routes(s8, &rules, &registry).unwrap();
 
-    assert_eq!(res.assessments.len(), 5);
+    assert_eq!(res.assessments.len(), 6);
     // Critical: uncalibrated/unverified rules MUST block final recommended route
     assert_eq!(res.final_recommended_route, None);
     assert!(res.final_recommendation_blocked_reason.is_some());
     assert!(!res.uncalibrated_criteria.is_empty());
 
     let find = |id: RouteId| res.assessments.iter().find(|a| a.route_id == id).unwrap();
-    assert_eq!(find(RouteId::J1).status, RouteStatus::TestPriority);
+    assert_eq!(find(RouteId::J1L).status, RouteStatus::Candidate);
+    assert_eq!(find(RouteId::J1H).status, RouteStatus::Conditional);
     assert_eq!(find(RouteId::J2).status, RouteStatus::TestPriority);
     // J3 capped at ConditionalTest because metallization != separability / NeedsVerification
     assert_eq!(find(RouteId::J3).status, RouteStatus::ConditionalTest);
@@ -398,7 +399,7 @@ fn test_route_engine_all_five_routes_and_unverified_blocks_final_rec() {
         assert!(route.evidence.iter().all(|e| e.doi.is_some()));
     }
 
-    // S6 (missing XRF) -> CannotEvaluate on J2/J3/J4, J1/J5 still evaluated from XRD alone!
+    // S6 (missing XRF) -> CannotEvaluate on J2/J3/J4, while phase-dependent J1/J5 routes remain independently screened.
     // Proves route engine evaluates directly from raw parameters, NOT material class!
     let s6 = &build_s1_to_s8_fixtures()[5].2;
     let res_s6 = evaluate_recovery_routes(s6, &rules, &registry).unwrap();
@@ -409,7 +410,8 @@ fn test_route_engine_all_five_routes_and_unverified_blocks_final_rec() {
             .find(|a| a.route_id == id)
             .unwrap()
     };
-    assert_eq!(find_s6(RouteId::J1).status, RouteStatus::NotRecommended);
+    assert_eq!(find_s6(RouteId::J1L).status, RouteStatus::NotEligible);
+    assert_eq!(find_s6(RouteId::J1H).status, RouteStatus::Conditional);
     assert_eq!(find_s6(RouteId::J2).status, RouteStatus::CannotEvaluate);
     assert_eq!(
         find_s6(RouteId::J2).confidence,
@@ -471,7 +473,13 @@ fn test_engine_isolation_class_never_dictates_route() {
     assert_eq!(s1, &snapshot_before);
 
     // Calling classification engine did not alter J1, J2, J4, J5 statuses
-    for route_id in [RouteId::J1, RouteId::J2, RouteId::J4, RouteId::J5] {
+    for route_id in [
+        RouteId::J1L,
+        RouteId::J1H,
+        RouteId::J2,
+        RouteId::J4,
+        RouteId::J5,
+    ] {
         let sa = rte_a
             .assessments
             .iter()

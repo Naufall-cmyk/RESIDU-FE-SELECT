@@ -5,6 +5,10 @@ import {
   SCENARIO_BAR_CHART_ILLUSTRATIVE,
 } from "../data/illustrative";
 import { useSettings } from "../context/SettingsContext";
+import {
+  runK3K5ScenarioSweepInRust,
+  type K3K5SweepRow,
+} from "../services/scientificIpc";
 import type { ScenarioRecord } from "../types/domain";
 import { BarChart } from "../components/charts/BarChart";
 import { HonestyBanner } from "../components/domain/HonestyBanner";
@@ -22,6 +26,23 @@ export default function ScenarioLabPage() {
   const { settings, t } = useSettings();
   const [activeTab, setActiveTab] = useState<ScenarioTab>("matrix");
   const [previewState, setPreviewState] = useState<PreviewMode>("illustrative");
+  const [sweeping, setSweeping] = useState(false);
+  const [sweepMessage, setSweepMessage] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
+  const [sweepRows, setSweepRows] = useState<K3K5SweepRow[] | null>(null);
+
+  async function handleRunSweep() {
+    setSweeping(true);
+    setSweepMessage(null);
+    const outcome = await runK3K5ScenarioSweepInRust();
+    setSweepMessage({ ok: outcome.ok, text: outcome.message });
+    if (outcome.ok && outcome.data) {
+      setSweepRows(outcome.data);
+    }
+    setSweeping(false);
+  }
 
   const tabs: TabItem<ScenarioTab>[] = [
     {
@@ -112,14 +133,86 @@ export default function ScenarioLabPage() {
               {t.scenarios.configureBtn}
             </Button>
           </Tooltip>
-          <Tooltip content={t.common.comingNextPhase}>
-            <Button variant="primary" size="sm" disabled>
+          <Tooltip content="evaluate_k3_k5_sensitivity_cmd (K3 40/50/60°C × K5 15/20/25%)">
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={sweeping}
+              onClick={() => void handleRunSweep()}
+            >
               <Play size={13} />
-              {t.scenarios.runSweepBtn}
+              {sweeping ? "Running…" : t.scenarios.runSweepBtn}
             </Button>
           </Tooltip>
         </div>
       </div>
+
+      {sweepMessage && (
+        <div
+          role={sweepMessage.ok ? "status" : "alert"}
+          style={{
+            padding: "10px 12px",
+            borderRadius: 10,
+            fontSize: 12,
+            backgroundColor: sweepMessage.ok
+              ? "var(--success-tint)"
+              : "var(--danger-tint)",
+            color: sweepMessage.ok ? "var(--success)" : "var(--danger)",
+          }}
+        >
+          {sweepMessage.text}
+        </div>
+      )}
+
+      {sweepRows && (
+        <section className="card page-stack">
+          <div className="card-header" style={{ marginBottom: 0 }}>
+            <div>
+              <h3 className="card-title">K3 × K5 Transferability Sensitivity Sweep (Rust)</h3>
+              <p className="card-subtitle">
+                Updates evidence transferability classification only; baseline and measured data remain unchanged.
+              </p>
+            </div>
+            <StatusBadge variant="info">9 Scenarios</StatusBadge>
+          </div>
+          <div className="table-scroll">
+            <table className={`data-table ${settings.compactTables ? "compact" : ""}`}>
+              <thead>
+                <tr>
+                  <th>K3 Limit (°C)</th>
+                  <th>K5 Limit (%)</th>
+                  <th>K3 Pass</th>
+                  <th>K5 Pass</th>
+                  <th>Evidence Level</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sweepRows.map((row) => (
+                  <tr key={`${row.k3_limit_c}-${row.k5_limit_pct}`}>
+                    <td className="mono">{row.k3_limit_c} °C</td>
+                    <td className="mono">{row.k5_limit_pct}%</td>
+                    <td>{row.k3_pass === null ? "—" : row.k3_pass ? "Pass" : "Fail"}</td>
+                    <td>{row.k5_pass === null ? "—" : row.k5_pass ? "Pass" : "Fail"}</td>
+                    <td>
+                      <StatusBadge
+                        variant={
+                          row.resulting_evidence_level === "high"
+                            ? "success"
+                            : row.resulting_evidence_level === "medium"
+                              ? "warning"
+                              : "danger"
+                        }
+                      >
+                        {row.resulting_evidence_level.toUpperCase()}
+                      </StatusBadge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       {activeTab === "matrix" && (
         <section className="card">

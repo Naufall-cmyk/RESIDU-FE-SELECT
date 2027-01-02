@@ -6,7 +6,7 @@ use crate::domain::{
     MaterialCharacterizationInput, ScientificCoreError, Unit, VerificationStatus,
 };
 
-/// Five Fe-recovery pathways evaluated independently by Engine 2.
+/// Six Fe-recovery pathways evaluated independently by Engine 2 (J1-L, J1-H, J2–J5).
 ///
 /// ARCHITECTURAL GUARANTEE: This module NEVER imports or calls
 /// `classification_engine`. Route suitability is evaluated directly from
@@ -14,8 +14,10 @@ use crate::domain::{
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RouteId {
-    /// Direct Magnetic Separation
-    J1,
+    /// Low-intensity magnetic separation
+    J1L,
+    /// High-intensity magnetic separation
+    J1H,
     /// Low-temperature H2 Reduction + Wet Magnetic Separation
     J2,
     /// High-temperature H2 Reduction
@@ -29,7 +31,8 @@ pub enum RouteId {
 impl RouteId {
     pub fn display_name(self) -> &'static str {
         match self {
-            RouteId::J1 => "J1 — Direct Magnetic Separation",
+            RouteId::J1L => "J1-L — Low-intensity Magnetic Separation",
+            RouteId::J1H => "J1-H — High-intensity Magnetic Separation",
             RouteId::J2 => "J2 — Low-temperature H₂ Reduction + Wet Magnetic Separation",
             RouteId::J3 => "J3 — High-temperature H₂ Reduction",
             RouteId::J4 => "J4 — Carbothermal Reduction + Sodium Salt",
@@ -41,6 +44,18 @@ impl RouteId {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RouteStatus {
+    /// Meets initial screening criteria and should be prioritized for testing.
+    Candidate,
+    /// Technical basis exists, but one or more conditions remain to be verified.
+    Conditional,
+    /// Mandatory pathway criteria are not met.
+    NotEligible,
+    /// Insufficient data or evidence prevents a determination.
+    Bdk,
+    /// The material/route is outside the research domain.
+    OutOfDomain,
+    /// Fe depletion is confirmed by validated criteria.
+    NotFeed,
     /// All route criteria satisfied (still NOT a guarantee of industrial recovery).
     TestPriority,
     /// One or more criteria indeterminate, missing data, or route capped by literature limits.
@@ -65,7 +80,8 @@ pub struct RouteRuleSet {
     pub version: String,
     pub fe_min_wt_pct: CriterionRule<f64>,
     pub fe_max_wt_pct: CriterionRule<f64>,
-    pub j1_magnetite_rule: CriterionRule<String>,
+    pub j1l_magnetite_rule: CriterionRule<String>,
+    pub j1h_magnetite_rule: CriterionRule<String>,
     pub j2_low_temp_h2_rule: CriterionRule<String>,
     pub j3_high_temp_h2_rule: CriterionRule<String>,
     pub j4_carbothermal_rule: CriterionRule<String>,
@@ -104,8 +120,8 @@ impl RouteRuleSet {
                 sample_condition: "High-iron red mud feed TFe 48.23 wt%".into(),
                 notes: "Upper literature window bound.".into(),
             },
-            j1_magnetite_rule: CriterionRule {
-                id: "RTE-J1-MAG".into(),
+            j1l_magnetite_rule: CriterionRule {
+                id: "RTE-J1L-MAG".into(),
                 name: "Magnetite detected by XRD".into(),
                 value: Some("magnetite_present".into()),
                 unit: None,
@@ -113,7 +129,18 @@ impl RouteRuleSet {
                 version: "2.0.0-lit-draft".into(),
                 verification_status: VerificationStatus::LiteratureBacked,
                 sample_condition: "Without magnetic phase direct separation is inefficient; pre-conc Fe2O3 52→70 wt%, recovery ≈80%".into(),
-                notes: "Route J1 evaluation rule.".into(),
+                notes: "Low-intensity magnetic separation requires explicit magnetite evidence.".into(),
+            },
+            j1h_magnetite_rule: CriterionRule {
+                id: "RTE-J1H-MAG".into(),
+                name: "High-intensity target phase and separation mechanism verified".into(),
+                value: Some("target_phase_and_mechanism_verified".into()),
+                unit: None,
+                source_ids: vec!["ref-13".into(), "ref-06".into()],
+                version: "3.0.0".into(),
+                verification_status: VerificationStatus::NeedsSource,
+                sample_condition: "Phase and high-intensity magnetic separation evidence not assumed from J1-L.".into(),
+                notes: "Hematite detection alone does not establish high-intensity magnetic separation performance.".into(),
             },
             j2_low_temp_h2_rule: CriterionRule {
                 id: "RTE-J2-H2LT".into(),
@@ -188,7 +215,8 @@ impl RouteRuleSet {
         [
             self.fe_min_wt_pct.verification_status,
             self.fe_max_wt_pct.verification_status,
-            self.j1_magnetite_rule.verification_status,
+            self.j1l_magnetite_rule.verification_status,
+            self.j1h_magnetite_rule.verification_status,
             self.j2_low_temp_h2_rule.verification_status,
             self.j3_high_temp_h2_rule.verification_status,
             self.j4_carbothermal_rule.verification_status,
@@ -278,7 +306,8 @@ pub fn evaluate_recovery_routes(
         .unwrap_or(LiberationObservation::NotMeasured);
 
     let assessments = vec![
-        eval_j1(has_xrd, has_magnetite, rules, registry),
+        eval_j1l(has_xrd, has_magnetite, rules, registry),
+        eval_j1h(input, has_xrd, rules, registry),
         eval_j2(
             input,
             has_fe,
@@ -326,8 +355,12 @@ pub fn evaluate_recovery_routes(
             rules.fe_max_wt_pct.verification_status,
         ),
         (
-            &rules.j1_magnetite_rule.id,
-            rules.j1_magnetite_rule.verification_status,
+            &rules.j1l_magnetite_rule.id,
+            rules.j1l_magnetite_rule.verification_status,
+        ),
+        (
+            &rules.j1h_magnetite_rule.id,
+            rules.j1h_magnetite_rule.verification_status,
         ),
         (
             &rules.j2_low_temp_h2_rule.id,
@@ -382,7 +415,7 @@ pub fn evaluate_recovery_routes(
     })
 }
 
-fn eval_j1(
+fn eval_j1l(
     has_xrd: bool,
     has_magnetite: bool,
     rules: &RouteRuleSet,
@@ -396,29 +429,31 @@ fn eval_j1(
     let status = if !has_xrd {
         missing.push("fe_bearing_phases_xrd".into());
         reasons.push("XRD phase list missing; magnetite presence cannot be evaluated.".into());
-        RouteStatus::CannotEvaluate
+        RouteStatus::Bdk
     } else if has_magnetite {
         satisfied.push("Magnetite detected by XRD".into());
-        reasons.push("Magnetite is present, supporting direct magnetic separation testing.".into());
-        RouteStatus::TestPriority
+        reasons.push(
+            "Magnetite is present, supporting low-intensity magnetic separation testing.".into(),
+        );
+        RouteStatus::Candidate
     } else {
         unsatisfied.push("Magnetite detected by XRD".into());
         reasons.push("No magnetite detected by XRD; direct magnetic separation is inefficient per literature.".into());
-        RouteStatus::NotRecommended
+        RouteStatus::NotEligible
     };
 
-    let evidence = build_evidence(&rules.j1_magnetite_rule, registry);
+    let evidence = build_evidence(&rules.j1l_magnetite_rule, registry);
     let confidence = if !has_xrd {
         ConfidenceLevel::InsufficientEvidence
-    } else if rules.j1_magnetite_rule.verification_status == VerificationStatus::Verified {
+    } else if rules.j1l_magnetite_rule.verification_status == VerificationStatus::Verified {
         ConfidenceLevel::High
     } else {
         ConfidenceLevel::Moderate
     };
 
     RouteAssessment {
-        route_id: RouteId::J1,
-        route_name: RouteId::J1.display_name().into(),
+        route_id: RouteId::J1L,
+        route_name: RouteId::J1L.display_name().into(),
         status,
         confidence,
         reasons,
@@ -426,9 +461,57 @@ fn eval_j1(
         unsatisfied_criteria: unsatisfied,
         missing_data: missing,
         process_risks: vec!["Pre-concentration grade and recovery depend strongly on liberation; not measured by XRD alone.".into()],
-        supporting_study_count: rules.j1_magnetite_rule.source_ids.len(),
+        supporting_study_count: rules.j1l_magnetite_rule.source_ids.len(),
         evidence,
-        verification_status: rules.j1_magnetite_rule.verification_status,
+        verification_status: rules.j1l_magnetite_rule.verification_status,
+    }
+}
+
+fn eval_j1h(
+    _input: &MaterialCharacterizationInput,
+    has_xrd: bool,
+    rules: &RouteRuleSet,
+    registry: &LiteratureRegistry,
+) -> RouteAssessment {
+    let mut missing = Vec::new();
+    let mut reasons = Vec::new();
+
+    let status = if !has_xrd {
+        missing.push("fe_bearing_phases_xrd".into());
+        missing.push("high_intensity_magnetic_mechanism".into());
+        reasons.push(
+            "Phase data and high-intensity separation mechanism are insufficient for J1-H screening."
+                .into(),
+        );
+        RouteStatus::Bdk
+    } else {
+        missing.push("high_intensity_magnetic_mechanism".into());
+        reasons.push(
+            "J1-H requires explicit target-phase and high-intensity separation evidence; hematite detection alone is not sufficient."
+                .into(),
+        );
+        RouteStatus::Conditional
+    };
+
+    let evidence = build_evidence(&rules.j1h_magnetite_rule, registry);
+
+    RouteAssessment {
+        route_id: RouteId::J1H,
+        route_name: RouteId::J1H.display_name().into(),
+        status,
+        confidence: ConfidenceLevel::InsufficientEvidence,
+        reasons,
+        satisfied_criteria: Vec::new(),
+        unsatisfied_criteria: Vec::new(),
+        missing_data: missing,
+        process_risks: vec![
+            "Hematite detection does not prove high-intensity magnetic separation performance."
+                .into(),
+            "Equipment intensity, liberation, and separation mechanism remain unverified.".into(),
+        ],
+        supporting_study_count: rules.j1h_magnetite_rule.source_ids.len(),
+        evidence,
+        verification_status: rules.j1h_magnetite_rule.verification_status,
     }
 }
 

@@ -6,6 +6,10 @@ import {
   ILLUSTRATIVE_SOURCES,
 } from "../data/illustrative";
 import { useSettings } from "../context/SettingsContext";
+import {
+  executeRouteEvaluationInRust,
+  type RouteEvaluationResponse,
+} from "../services/scientificIpc";
 import type { DecisionPathwaySlot } from "../types/domain";
 import { BarChart } from "../components/charts/BarChart";
 import { HonestyBanner } from "../components/domain/HonestyBanner";
@@ -20,6 +24,23 @@ export default function DecisionSupportPage() {
   const { settings, t } = useSettings();
   const [inspectPathway, setInspectPathway] =
     useState<DecisionPathwaySlot | null>(null);
+  const [evaluating, setEvaluating] = useState(false);
+  const [evalMessage, setEvalMessage] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
+  const [rustEval, setRustEval] = useState<RouteEvaluationResponse | null>(null);
+
+  async function handleExecuteEvaluation() {
+    setEvaluating(true);
+    setEvalMessage(null);
+    const outcome = await executeRouteEvaluationInRust();
+    setEvalMessage({ ok: outcome.ok, text: outcome.message });
+    if (outcome.ok && outcome.data) {
+      setRustEval(outcome.data);
+    }
+    setEvaluating(false);
+  }
 
   const columns = useMemo<TableColumn<DecisionPathwaySlot>[]>(
     () => [
@@ -129,18 +150,86 @@ export default function DecisionSupportPage() {
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <StatusBadge variant="warning" dot>
-              {t.decision.notConnected}
+            <StatusBadge variant={rustEval ? "success" : "warning"} dot>
+              {rustEval ? "Evaluated via Rust" : t.decision.notConnected}
             </StatusBadge>
-            <Tooltip content={t.common.comingNextPhase}>
-              <Button variant="primary" size="sm" disabled>
+            <Tooltip content="evaluate_recovery_routes_cmd">
+              <Button
+                variant="primary"
+                size="sm"
+                disabled={evaluating}
+                onClick={() => void handleExecuteEvaluation()}
+              >
                 <Play size={13} />
-                {t.decision.executeBtn}
+                {evaluating ? "Evaluating…" : t.decision.executeBtn}
               </Button>
             </Tooltip>
           </div>
         </div>
       </div>
+
+      {evalMessage && (
+        <div
+          role={evalMessage.ok ? "status" : "alert"}
+          style={{
+            padding: "10px 12px",
+            borderRadius: 10,
+            fontSize: 12,
+            backgroundColor: evalMessage.ok
+              ? "var(--success-tint)"
+              : "var(--danger-tint)",
+            color: evalMessage.ok ? "var(--success)" : "var(--danger)",
+          }}
+        >
+          {evalMessage.text}
+        </div>
+      )}
+
+      {rustEval && (
+        <section className="card page-stack">
+          <div className="card-header" style={{ marginBottom: 0 }}>
+            <div>
+              <h3 className="card-title">Rust Route Evaluation Output ({rustEval.rule_set_version})</h3>
+              <p className="card-subtitle">
+                {rustEval.final_recommendation_blocked_reason ?? rustEval.disclaimer}
+              </p>
+            </div>
+            <StatusBadge variant="warning">Final Route: None (Uncalibrated)</StatusBadge>
+          </div>
+          <div className="table-scroll">
+            <table className={`data-table ${settings.compactTables ? "compact" : ""}`}>
+              <thead>
+                <tr>
+                  <th>Route</th>
+                  <th>Status</th>
+                  <th>Confidence</th>
+                  <th>Missing Data</th>
+                  <th>Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rustEval.assessments.map((a) => (
+                  <tr key={a.route_id}>
+                    <td className="mono" style={{ fontWeight: 600, color: "var(--accent-magenta)" }}>
+                      {a.route_id.toUpperCase()}
+                    </td>
+                    <td>
+                      <StatusBadge variant="warning">{a.status}</StatusBadge>
+                    </td>
+                    <td className="mono" style={{ fontSize: 11 }}>{a.confidence}</td>
+                    <td className="mono" style={{ fontSize: 11, color: "var(--text-muted)" }}>
+                      {a.missing_data.join(", ") || "—"}
+                    </td>
+                    <td style={{ fontSize: 11.5, color: "var(--text-secondary)" }}>
+                      {a.reasons[0] ?? "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
 
       <div className="grid-split-right">
         <section className="card">

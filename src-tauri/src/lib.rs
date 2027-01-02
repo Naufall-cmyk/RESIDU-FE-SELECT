@@ -1,8 +1,11 @@
 pub mod classification_engine;
 pub mod db;
 pub mod domain;
+pub mod energy_cost;
+pub mod global_engine;
 pub mod ipc;
 pub mod route_engine;
+pub mod threshold_registry;
 
 use tauri::Manager;
 
@@ -48,6 +51,13 @@ pub fn run() {
             ipc::db_commands::db_list_audit_records,
             ipc::db_commands::db_backup,
             ipc::db_commands::db_restore,
+            ipc::prd_v3_commands::evaluate_global_gates_cmd,
+            ipc::prd_v3_commands::get_threshold_registry_cmd,
+            ipc::prd_v3_commands::evaluate_k3_k5_sensitivity_cmd,
+            ipc::prd_v3_commands::compute_sensible_heat_cmd,
+            ipc::prd_v3_commands::compute_stoichiometry_cmd,
+            ipc::prd_v3_commands::evaluate_route_cost_cmd,
+            ipc::prd_v3_commands::get_manuscript_energy_baselines_cmd,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

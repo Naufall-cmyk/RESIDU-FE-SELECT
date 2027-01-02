@@ -3,6 +3,10 @@ import { Code2, RotateCcw, Send } from "lucide-react";
 import { useSettings } from "../../context/SettingsContext";
 import { ILLUSTRATIVE_SOURCES } from "../../data/illustrative";
 import { serializeMaterialDraftContract } from "../../services/backendClient";
+import {
+  submitMaterialToRustBackend,
+  type MaterialClassificationResponse,
+} from "../../services/scientificIpc";
 import type { MaterialDraftInput, MaterialRecord } from "../../types/domain";
 import { Button } from "../ui/Button";
 import { StatusBadge } from "../ui/StatusBadge";
@@ -41,6 +45,24 @@ export function MaterialInputForm({
   const { t } = useSettings();
   const [draft, setDraft] = useState<MaterialDraftInput>(INITIAL_DRAFT);
   const [showJson, setShowJson] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitMessage, setSubmitMessage] = useState<{
+    ok: boolean;
+    text: string;
+    classification?: MaterialClassificationResponse;
+  } | null>(null);
+
+  async function handleSubmitRust() {
+    setSubmitting(true);
+    setSubmitMessage(null);
+    const outcome = await submitMaterialToRustBackend(draft);
+    setSubmitMessage({
+      ok: outcome.ok,
+      text: outcome.message,
+      classification: outcome.data?.classification,
+    });
+    setSubmitting(false);
+  }
 
   function update<K extends keyof MaterialDraftInput>(
     key: K,
@@ -246,6 +268,28 @@ export function MaterialInputForm({
         </div>
       )}
 
+      {submitMessage && (
+        <div
+          role={submitMessage.ok ? "status" : "alert"}
+          style={{
+            padding: "10px 12px",
+            borderRadius: 10,
+            fontSize: 12,
+            backgroundColor: submitMessage.ok
+              ? "var(--success-tint)"
+              : "var(--danger-tint)",
+            color: submitMessage.ok ? "var(--success)" : "var(--danger)",
+          }}
+        >
+          <div>{submitMessage.text}</div>
+          {submitMessage.classification && (
+            <div style={{ marginTop: 6, color: "var(--text-secondary)", fontSize: 11.2 }}>
+              {submitMessage.classification.reasons.join(" ")}
+            </div>
+          )}
+        </div>
+      )}
+
       <div
         style={{
           display: "flex",
@@ -263,6 +307,7 @@ export function MaterialInputForm({
           onClick={() => {
             setDraft(INITIAL_DRAFT);
             setShowJson(false);
+            setSubmitMessage(null);
           }}
         >
           <RotateCcw size={13} />
@@ -274,10 +319,15 @@ export function MaterialInputForm({
             <Code2 size={13} />
             {t.materials.inspectIpc}
           </Button>
-          <Tooltip content={t.common.comingNextPhase}>
-            <Button variant="primary" size="sm" disabled>
+          <Tooltip content="validate_material_input + classify_material_cmd + SQLite">
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={submitting}
+              onClick={() => void handleSubmitRust()}
+            >
               <Send size={13} />
-              {t.materials.submitRust}
+              {submitting ? "Submitting…" : t.materials.submitRust}
             </Button>
           </Tooltip>
         </div>
