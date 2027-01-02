@@ -296,29 +296,37 @@ a:hover {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px;
-  background-color: var(--surface-1);
-  border: 1px solid var(--border-subtle);
+  padding: 5px;
+  background: var(--mf-glass-bg);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--mf-glass-border);
   border-radius: var(--radius-pill);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.22),
+    inset 0 -1px 2px rgba(243, 139, 28, 0.12),
+    0 8px 22px rgba(0, 0, 0, 0.22);
 }
 
 .pill-btn {
-  border: 0;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 500;
-  padding: 6px 13px;
+  padding: 6px 14px;
   border-radius: var(--radius-pill);
   transition:
-    background-color var(--duration-fast) ease,
-    color var(--duration-fast) ease,
+    background 0.28s var(--ease-out),
+    border-color 0.28s var(--ease-out),
+    color 0.2s ease,
+    box-shadow 0.28s var(--ease-out),
     transform 100ms ease;
 }
 
 .pill-btn:hover:not(:disabled) {
   color: var(--text-primary);
-  background-color: var(--surface-hover);
+  background: rgba(239, 231, 218, 0.09);
 }
 
 .pill-btn:active:not(:disabled) {
@@ -327,8 +335,17 @@ a:hover {
 
 .pill-btn[aria-pressed="true"],
 .pill-btn.active {
-  background-color: var(--surface-active);
-  color: var(--text-primary);
+  color: #ffffff;
+  background: linear-gradient(
+    135deg,
+    rgba(246, 185, 59, 0.88) 0%,
+    rgba(243, 139, 28, 0.92) 55%,
+    rgba(164, 40, 11, 0.94) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.45),
+    0 4px 12px rgba(243, 139, 28, 0.32);
 }
 
 .pill-btn:disabled {

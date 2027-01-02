@@ -67,7 +67,7 @@
   width: 30px;
   height: 30px;
   border-radius: 10px;
-  background-color: var(--accent-magenta);
+  background: var(--mf-gradient-primary);
   color: #ffffff;
   display: grid;
   place-items: center;
@@ -75,6 +75,7 @@
   font-size: 12px;
   font-weight: 700;
   flex-shrink: 0;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
 }
 
 .brand-text {
@@ -379,11 +380,16 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 9px;
+  padding: 7px 10px;
   border-radius: var(--radius-pill);
-  background-color: var(--dock-bg);
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: var(--shadow-dock);
+  background: rgba(74, 21, 8, 0.34);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(239, 231, 218, 0.22);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    inset 0 -1px 2px rgba(243, 139, 28, 0.14),
+    0 12px 32px rgba(0, 0, 0, 0.42);
   overflow-x: auto;
   max-width: 100%;
 }
@@ -392,28 +398,39 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  border: 0;
+  border: 1px solid transparent;
   background: transparent;
-  color: #a9a1b0;
+  color: rgba(239, 231, 218, 0.78);
   display: grid;
   place-items: center;
   flex-shrink: 0;
   position: relative;
   transition:
-    background-color var(--duration-fast) ease,
-    color var(--duration-fast) ease,
+    background 0.25s var(--ease-out),
+    border-color 0.25s var(--ease-out),
+    color 0.2s ease,
+    box-shadow 0.25s var(--ease-out),
     transform var(--duration-fast) ease;
 }
 
 .dock-btn:hover {
-  background-color: rgba(255, 255, 255, 0.11);
-  color: #f3f0f3;
+  background: rgba(239, 231, 218, 0.1);
+  color: #efe7da;
   transform: translateY(-1px);
 }
 
 .dock-btn.active {
-  background-color: rgba(217, 74, 155, 0.22);
-  color: #f8b4da;
+  background: linear-gradient(
+    135deg,
+    rgba(246, 185, 59, 0.88) 0%,
+    rgba(243, 139, 28, 0.92) 55%,
+    rgba(164, 40, 11, 0.94) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 2px rgba(255, 255, 255, 0.45),
+    0 4px 12px rgba(243, 139, 28, 0.34);
 }
 
 .dock-btn.active::after {
@@ -423,7 +440,7 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background-color: var(--accent-magenta);
+  background-color: #efe7da;
 }
 
 .dock-sep {

@@ -27,12 +27,23 @@
   --text-muted: #7f7884;
   --text-on-accent: #19161b;
 
-  /* Measured Accents */
-  --accent-magenta: #d94a9b;
-  --accent-magenta-soft: #8f356e;
-  --accent-magenta-tint: rgba(217, 74, 155, 0.14);
-  --accent-orange: #ff9a55;
-  --accent-orange-tint: rgba(255, 154, 85, 0.15);
+  /* Measured Accents — MetalFest ITB 2027 */
+  --mf-orange: #f38b1c;
+  --mf-gold: #f6b93b;
+  --mf-ember: #a4280b;
+  --mf-mahogany: #4a1508;
+  --mf-ivory: #efe7da;
+
+  --mf-glass-bg: rgba(74, 21, 8, 0.28);
+  --mf-glass-border: rgba(239, 231, 218, 0.22);
+  --mf-gradient-primary: linear-gradient(135deg, #f6b93b 0%, #f38b1c 50%, #a4280b 100%);
+  --mf-gradient-ember: linear-gradient(90deg, #a4280b 0%, #4a1508 100%);
+
+  --accent-magenta: #f38b1c;
+  --accent-magenta-soft: #a4280b;
+  --accent-magenta-tint: rgba(243, 139, 28, 0.16);
+  --accent-orange: #f6b93b;
+  --accent-orange-tint: rgba(246, 185, 59, 0.16);
 
   /* Semantic Status */
   --success: #65c995;
@@ -53,7 +64,7 @@
   --border-control: rgba(255, 255, 255, 0.09);
   --border-strong: rgba(255, 255, 255, 0.16);
   --grid-line: rgba(255, 255, 255, 0.055);
-  --focus-ring: #e06cae;
+  --focus-ring: #f6b93b;
 
   /* Shadows (soft and wide, depth via tone) */
   --shadow-shell: 0 22px 54px rgba(0, 0, 0, 0.34);
@@ -84,12 +95,23 @@
   --text-muted: #726a78;
   --text-on-accent: #19161b;
 
-  /* Measured Accents */
-  --accent-magenta: #bf3483;
-  --accent-magenta-soft: #d96aa8;
-  --accent-magenta-tint: rgba(191, 52, 131, 0.11);
-  --accent-orange: #df7732;
-  --accent-orange-tint: rgba(223, 119, 50, 0.12);
+  /* Measured Accents — MetalFest ITB 2027 (Light mode contrast tuned) */
+  --mf-orange: #d9730d;
+  --mf-gold: #e09f1f;
+  --mf-ember: #a4280b;
+  --mf-mahogany: #4a1508;
+  --mf-ivory: #efe7da;
+
+  --mf-glass-bg: rgba(74, 21, 8, 0.1);
+  --mf-glass-border: rgba(164, 40, 11, 0.22);
+  --mf-gradient-primary: linear-gradient(135deg, #f6b93b 0%, #f38b1c 52%, #a4280b 100%);
+  --mf-gradient-ember: linear-gradient(90deg, #a4280b 0%, #4a1508 100%);
+
+  --accent-magenta: #d9730d;
+  --accent-magenta-soft: #a4280b;
+  --accent-magenta-tint: rgba(243, 139, 28, 0.14);
+  --accent-orange: #a4280b;
+  --accent-orange-tint: rgba(164, 40, 11, 0.11);
 
   /* Semantic Status */
   --success: #1f8a58;
@@ -110,7 +132,7 @@
   --border-control: rgba(31, 28, 35, 0.13);
   --border-strong: rgba(31, 28, 35, 0.22);
   --grid-line: rgba(31, 28, 35, 0.075);
-  --focus-ring: #bf3483;
+  --focus-ring: #d9730d;
 
   /* Shadows */
   --shadow-shell: 0 18px 46px rgba(31, 24, 38, 0.1);
